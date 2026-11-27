@@ -1078,7 +1078,54 @@
         <label for="message">Your Requirement</label>
         <textarea id="message" name="message" placeholder="e.g. 500 pcs, custom specs, target price R$…, ship to São Paulo"></textarea>
       </div>
-      <div class="compliance-warn">By submitting, you agree that we process the above information to respond to your inquiry and match you with suitable suppliers. Your information may be transferred across borders to our processing partners. See our <a href="privacy.html">Privacy Policy</a>.</div>
+      <details class="more-fields" style="margin:10px 0 14px;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;background:#fafafa">
+<summary style="cursor:pointer;font-weight:600;color:#374151">Extra 5 details → sharper quote (optional)</summary>
+<div class="row" style="margin-top:12px">
+<div class="field">
+<label for="cert">Certification required</label>
+<select id="cert" name="cert">
+<option value="">Not sure / no preference</option>
+<option value="CE">CE (EU)</option>
+<option value="SASO">SASO / SABER (Saudi)</option>
+<option value="FCC">FCC (US)</option>
+<option value="RoHS">RoHS</option>
+<option value="none">No certification needed</option>
+</select>
+</div>
+<div class="field">
+<label for="target_price">Target unit price</label>
+<input type="text" id="target_price" name="target_price" placeholder="USD/pc, or &quot;not sure&quot;">
+</div>
+</div>
+<div class="row">
+<div class="field">
+<label for="lead_time">Expected lead time</label>
+<select id="lead_time" name="lead_time">
+<option value="">Not sure</option>
+<option value="30d">Within 30 days</option>
+<option value="45d">45 days</option>
+<option value="60d">60 days or more</option>
+</select>
+</div>
+<div class="field">
+<label for="inspection">Pre-shipment inspection</label>
+<select id="inspection" name="inspection">
+<option value="">Not sure</option>
+<option value="yes">Yes (photos + video)</option>
+<option value="no">Not needed</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="consolidation">Shipment mode</label>
+<select id="consolidation" name="consolidation">
+<option value="">Not sure</option>
+<option value="fcl">Full container (FCL)</option>
+<option value="lcl">Less than container (LCL)</option>
+<option value="parcel">Parcel / express</option>
+</select>
+</div>
+</details><div class="compliance-warn">By submitting, you agree that we process the above information to respond to your inquiry and match you with suitable suppliers. Your information may be transferred across borders to our processing partners. See our <a href="privacy.html">Privacy Policy</a>.</div>
       <button type="submit" class="btn">Submit Inquiry</button>
       <div id="form-msg" role="status"></div>
       <p class="form-note">Your information is only used to respond to your inquiry.</p>
@@ -1159,7 +1206,16 @@
     // Primary submit path: POST to the state-machine worker `/inquiries`. The buyer gets an
     // inquiry_id plus a link to check status. Failure shows a friendly error (no false success).
     var fieldVal = function(name){ var el = form.elements[name]; return el ? (el.value||'').trim() : ''; };
-    var payload = {
+
+    var extraBlock = function(){
+      var out = '', add = function(label, v){ if(v && v !== '') out += '\n' + label + ': ' + v; };
+      add('Certification', fieldVal('cert'));
+      add('Target price', fieldVal('target_price'));
+      add('Lead time', fieldVal('lead_time'));
+      add('Inspection', fieldVal('inspection'));
+      add('Shipment mode', fieldVal('consolidation'));
+      return out ? '\n--- Extra ---' + out : '';
+    };    var payload = {
       product: fieldVal('category') || 'General sourcing inquiry',
       quantity: fieldVal('quantity'),
       destination: fieldVal('target_country'),
@@ -1167,7 +1223,7 @@
       language: 'en',
       company: nameVal,
       contact: nameVal + ' / ' + whatsappVal,
-      note: fieldVal('message')
+      note: fieldVal('message') + extraBlock()
     };
 
     // E-mail alert leg: a new inquiry also lands in the contact mailbox.
