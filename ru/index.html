@@ -515,7 +515,54 @@
         <label for="message">Ваш запрос</label>
         <textarea id="message" name="message" placeholder="например, 500 мисок для кошек, целевая цена…, доставка в…"></textarea>
       </div>
-      <div class="compliance-warn">Отправляя форму, вы соглашаетесь на обработку указанных данных для ответа на запрос и подбора подходящих поставщиков. Ваши данные могут передаваться за границу нашим партнёрам по обработке. См. Политику конфиденциальности.</div>
+      <details class="more-fields" style="margin:10px 0 14px;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;background:#fafafa">
+<summary style="cursor:pointer;font-weight:600;color:#374151">Add 5 more details — get a quote twice as accurate (optional)</summary>
+<div class="row" style="margin-top:12px">
+<div class="field">
+<label for="cert">Certification required</label>
+<select id="cert" name="cert">
+<option value="">Not sure / no preference</option>
+<option value="CE">CE (EU)</option>
+<option value="SASO">SASO / SABER (Saudi)</option>
+<option value="FCC">FCC (US)</option>
+<option value="RoHS">RoHS</option>
+<option value="none">No certification needed</option>
+</select>
+</div>
+<div class="field">
+<label for="target_price">Target unit price</label>
+<input type="text" id="target_price" name="target_price" placeholder="USD/pc, or &quot;not sure&quot;">
+</div>
+</div>
+<div class="row">
+<div class="field">
+<label for="lead_time">Expected lead time</label>
+<select id="lead_time" name="lead_time">
+<option value="">Not sure</option>
+<option value="30d">Within 30 days</option>
+<option value="45d">45 days</option>
+<option value="60d">60 days or more</option>
+</select>
+</div>
+<div class="field">
+<label for="inspection">Pre-shipment inspection</label>
+<select id="inspection" name="inspection">
+<option value="">Not sure</option>
+<option value="yes">Yes (photos + video)</option>
+<option value="no">Not needed</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="consolidation">Shipment mode</label>
+<select id="consolidation" name="consolidation">
+<option value="">Not sure</option>
+<option value="fcl">Full container (FCL)</option>
+<option value="lcl">Less than container (LCL)</option>
+<option value="parcel">Parcel / express</option>
+</select>
+</div>
+</details><div class="compliance-warn">Отправляя форму, вы соглашаетесь на обработку указанных данных для ответа на запрос и подбора подходящих поставщиков. Ваши данные могут передаваться за границу нашим партнёрам по обработке. См. Политику конфиденциальности.</div>
       <button type="submit" class="btn">Отправить запрос</button>
       <div id="form-msg" role="status"></div>
       <p class="form-note">Ваши данные используются только для ответа на ваш запрос.</p>
@@ -677,7 +724,16 @@
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
     show(L.submitting, true);
     var fieldVal = function(n){ var el = form.elements[n]; return el ? (el.value||'').trim() : ''; };
-    var pLang = ((document.documentElement && document.documentElement.lang) || 'en').split('-')[0].toLowerCase();
+
+    var extraBlock = function(){
+      var out = '', add = function(label, v){ if(v && v !== '') out += '\n' + label + ': ' + v; };
+      add('Certification', fieldVal('cert'));
+      add('Target price', fieldVal('target_price'));
+      add('Lead time', fieldVal('lead_time'));
+      add('Inspection', fieldVal('inspection'));
+      add('Shipment mode', fieldVal('consolidation'));
+      return out ? '\n--- Extra ---' + out : '';
+    };    var pLang = ((document.documentElement && document.documentElement.lang) || 'en').split('-')[0].toLowerCase();
     var mailed = Promise.resolve(false);
     try {
       var mailSubject = '[询盘] ' + [fieldVal('target_country'), nameVal, contactVal, fieldVal('category') || 'General sourcing inquiry', fieldVal('quantity')].filter(Boolean).join(' | ');
@@ -693,14 +749,14 @@
       mailBody.set('Product', fieldVal('category') || 'General sourcing inquiry');
       mailBody.set('Quantity', fieldVal('quantity'));
       mailBody.set('Budget', fieldVal('budget'));
-      mailBody.set('Message', fieldVal('message'));
+      mailBody.set('Message', fieldVal('message') + extraBlock());
       mailBody.set('Language', pLang);
       mailBody.set('Page', location.href);
       var replyto = emailVal || (whatsappVal.indexOf('@') > 0 ? whatsappVal : '');
       if (replyto) mailBody.set('_replyto', replyto);
       mailed = fetch(MAIL_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: mailBody.toString() }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ return !!(j && String(j.success) === 'true'); }).catch(function(){ return false; });
     } catch (e) {}
-    fetch(SB_URL, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, body: JSON.stringify({ p_name: nameVal, p_contact: contactVal, p_country: fieldVal('target_country'), p_product: fieldVal('category') || 'General sourcing inquiry', p_quantity: fieldVal('quantity'), p_budget: fieldVal('budget'), p_message: fieldVal('message'), p_language: pLang }) }).then(function(res){ return res.json().catch(function(){ return null; }); }).then(function(id){
+    fetch(SB_URL, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, body: JSON.stringify({ p_name: nameVal, p_contact: contactVal, p_country: fieldVal('target_country'), p_product: fieldVal('category') || 'General sourcing inquiry', p_quantity: fieldVal('quantity'), p_budget: fieldVal('budget'), p_message: fieldVal('message') + extraBlock(), p_language: pLang }) }).then(function(res){ return res.json().catch(function(){ return null; }); }).then(function(id){
       if (id) { done(true, L.ok.replace(/\{name\}/g, nameVal.split(' ')[0]).replace(/\{id\}/g, id).replace(/\{contact\}/g, contactVal)); } else { throw new Error('empty id'); }
     }).catch(function(){ mailed.then(function(ok){ if (ok) done(true, L.okMail.replace(/\{name\}/g, nameVal.split(' ')[0]).replace(/\{contact\}/g, contactVal)); else done(false, L.err); }); });
     fetch('https://geo.xn--yhq58j.com/api/inquiry', {method:'POST', mode:'cors'}).catch(function(){});
