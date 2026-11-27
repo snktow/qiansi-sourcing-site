@@ -711,7 +711,54 @@
         <label for="message">您的需求</label>
         <textarea id="message" name="message" placeholder="例如：500 件，定制规格，目标价 R$…，发往圣保罗"></textarea>
       </div>
-      <div class="compliance-warn">提交即表示您同意我们按<a href="privacy.html">隐私政策</a>处理上述信息，用于回复您的询盘并与您对接；信息将跨境传输至处理方处理。</div>
+      <details class="more-fields" style="margin:10px 0 14px;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;background:#fafafa">
+<summary style="cursor:pointer;font-weight:600;color:#374151">补充这 5 项，报价能准一倍（选填）</summary>
+<div class="row" style="margin-top:12px">
+<div class="field">
+<label for="cert">认证要求</label>
+<select id="cert" name="cert">
+<option value="">不确定 / 无所谓</option>
+<option value="CE">CE（欧盟）</option>
+<option value="SASO">SASO / SABER（沙特）</option>
+<option value="FCC">FCC（美国）</option>
+<option value="RoHS">RoHS</option>
+<option value="none">不需要认证</option>
+</select>
+</div>
+<div class="field">
+<label for="target_price">目标单价</label>
+<input type="text" id="target_price" name="target_price" placeholder="USD/件，可填“不确定”">
+</div>
+</div>
+<div class="row">
+<div class="field">
+<label for="lead_time">期望交期</label>
+<select id="lead_time" name="lead_time">
+<option value="">不确定</option>
+<option value="30d">30 天内</option>
+<option value="45d">45 天</option>
+<option value="60d">60 天以上</option>
+</select>
+</div>
+<div class="field">
+<label for="inspection">需要出货前验货</label>
+<select id="inspection" name="inspection">
+<option value="">不确定</option>
+<option value="yes">需要（拍照 + 录像）</option>
+<option value="no">不需要</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="consolidation">拼柜方式</label>
+<select id="consolidation" name="consolidation">
+<option value="">不确定</option>
+<option value="fcl">整柜 FCL</option>
+<option value="lcl">拼柜 LCL</option>
+<option value="parcel">小包 / 快递</option>
+</select>
+</div>
+</details><div class="compliance-warn">提交即表示您同意我们按<a href="privacy.html">隐私政策</a>处理上述信息，用于回复您的询盘并与您对接；信息将跨境传输至处理方处理。</div>
       <button type="submit" class="btn">提交询盘</button>
       <div id="form-msg" role="status"></div>
       <p class="form-note">我们只通过您填写的 WhatsApp 或邮箱回复；提交成功后会给出参考编号，凭编号可随时催问。</p>
@@ -799,7 +846,16 @@
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
     show(L.submitting, true);
     var fieldVal = function(n){ var el = form.elements[n]; return el ? (el.value||'').trim() : ''; };
-    var pLang = ((document.documentElement && document.documentElement.lang) || 'en').split('-')[0].toLowerCase();
+
+    var extraBlock = function(){
+      var out = '', add = function(label, v){ if(v && v !== '') out += '\n' + label + ': ' + v; };
+      add('认证要求', fieldVal('cert'));
+      add('目标单价', fieldVal('target_price'));
+      add('期望交期', fieldVal('lead_time'));
+      add('出货前验货', fieldVal('inspection'));
+      add('拼柜方式', fieldVal('consolidation'));
+      return out ? '\n--- 补充 ---' + out : '';
+    };    var pLang = ((document.documentElement && document.documentElement.lang) || 'en').split('-')[0].toLowerCase();
     var mailed = Promise.resolve(false);
     try {
       var mailSubject = '[询盘] ' + [fieldVal('target_country'), nameVal, contactVal, fieldVal('category') || 'General sourcing inquiry', fieldVal('quantity')].filter(Boolean).join(' | ');
@@ -815,14 +871,14 @@
       mailBody.set('Product', fieldVal('category') || 'General sourcing inquiry');
       mailBody.set('Quantity', fieldVal('quantity'));
       mailBody.set('Budget', fieldVal('budget'));
-      mailBody.set('Message', fieldVal('message'));
+      mailBody.set('Message', fieldVal('message') + extraBlock());
       mailBody.set('Language', pLang);
       mailBody.set('Page', location.href);
       var replyto = emailVal || (whatsappVal.indexOf('@') > 0 ? whatsappVal : '');
       if (replyto) mailBody.set('_replyto', replyto);
       mailed = fetch(MAIL_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: mailBody.toString() }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ return !!(j && String(j.success) === 'true'); }).catch(function(){ return false; });
     } catch (e) {}
-    fetch(SB_URL, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, body: JSON.stringify({ p_name: nameVal, p_contact: contactVal, p_country: fieldVal('target_country'), p_product: fieldVal('category') || 'General sourcing inquiry', p_quantity: fieldVal('quantity'), p_budget: fieldVal('budget'), p_message: fieldVal('message'), p_language: pLang }) }).then(function(res){ return res.json().catch(function(){ return null; }); }).then(function(id){
+    fetch(SB_URL, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, body: JSON.stringify({ p_name: nameVal, p_contact: contactVal, p_country: fieldVal('target_country'), p_product: fieldVal('category') || 'General sourcing inquiry', p_quantity: fieldVal('quantity'), p_budget: fieldVal('budget'), p_message: fieldVal('message') + extraBlock(), p_language: pLang }) }).then(function(res){ return res.json().catch(function(){ return null; }); }).then(function(id){
       if (id) { done(true, L.ok.replace(/\{name\}/g, nameVal.split(' ')[0]).replace(/\{id\}/g, id).replace(/\{contact\}/g, contactVal)); } else { throw new Error('empty id'); }
     }).catch(function(){ mailed.then(function(ok){ if (ok) done(true, L.okMail.replace(/\{name\}/g, nameVal.split(' ')[0]).replace(/\{contact\}/g, contactVal)); else done(false, L.err); }); });
     fetch('https://geo.xn--yhq58j.com/api/inquiry', {method:'POST', mode:'cors'}).catch(function(){});
