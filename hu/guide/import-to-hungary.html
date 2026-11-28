@@ -105,9 +105,13 @@
   @media(max-width:640px){.row{grid-template-columns:1fr}}
   .field{margin-bottom:16px}
   label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:6px}
-  input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#FCFDFE;color:var(--text)}
-  input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+  input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#FCFDFE;color:var(--text)}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
   textarea{min-height:110px;resize:vertical}
+  .more-fields{border:1px solid var(--line);border-radius:8px;background:#FCFDFE;padding:12px 14px;margin-bottom:16px}
+  .more-fields summary{cursor:pointer;color:var(--navy);font-size:.9rem;font-weight:600}
+  .more-fields[open] summary{margin-bottom:16px}
+  .more-fields .field:last-child{margin-bottom:0}
   form .btn{width:100%;margin-top:6px;font-size:1.05rem}
   #form-msg{margin-top:14px;text-align:center;font-weight:600;display:none}
   #form-msg.ok{color:#1B7A43}
@@ -262,14 +266,67 @@
           <input type="text" id="name" name="name" required placeholder="pl. Gabor Szabo">
         </div>
         <div class="field">
-          <label for="whatsapp">WhatsApp vagy e-mail *</label>
-          <input type="text" id="whatsapp" name="whatsapp" required placeholder="WhatsApp-szám vagy e-mail">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" placeholder="you@company.com" autocomplete="email">
         </div>
+      </div>
+      <div class="field">
+        <label for="whatsapp">WhatsApp</label>
+        <input type="text" id="whatsapp" name="whatsapp" placeholder="WhatsApp" autocomplete="tel">
       </div>
       <div class="field">
         <label for="message">Termék, mennyiség és célváros?</label>
         <textarea id="message" name="message" placeholder="pl. LED szalagok — 200 tekercs, szállítás Budapestre"></textarea>
       </div>
+      <details class="more-fields">
+        <summary>Adjon meg 5 részletet a pontosabb árajánlathoz (opcionális)</summary>
+        <div class="row">
+          <div class="field">
+            <label for="cert">Tanúsítás</label>
+            <select id="cert" name="cert">
+              <option value="">—</option>
+              <option value="CE">CE</option>
+              <option value="SASO-SABER">SASO-SABER</option>
+              <option value="FCC">FCC</option>
+              <option value="RoHS">RoHS</option>
+              <option value="Not needed">Nem szükséges</option>
+              <option value="Not sure">Nem vagyok biztos benne</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="target_price">Célár (USD egységenként)</label>
+            <input type="text" id="target_price" name="target_price" placeholder="2.50">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="lead_time">Kért szállítási idő</label>
+            <select id="lead_time" name="lead_time">
+              <option value="">—</option>
+              <option value="Within 30 days">≤ 30 nap</option>
+              <option value="45 days">45 nap</option>
+              <option value="60+ days">60+ nap</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inspection">Ellenőrzés</label>
+            <select id="inspection" name="inspection">
+              <option value="">—</option>
+              <option value="Pre-shipment inspection with photos + video">Ellenőrzés feladás előtt fényképekkel + videóval</option>
+              <option value="Not needed">Nem szükséges</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="consolidation">Szállítmány / konszolidáció</label>
+          <select id="consolidation" name="consolidation">
+            <option value="">—</option>
+            <option value="FCL">FCL</option>
+            <option value="LCL">LCL</option>
+            <option value="Small parcel">Kis csomag</option>
+          </select>
+        </div>
+      </details>
       <button type="submit" class="btn">Kérje ajánlatomat</button>
       <div id="form-msg" role="status"></div>
       <p class="form-note">Az Ön adatait kizárólag az ajánlatkérés megválaszolására használjuk.</p>
@@ -310,38 +367,115 @@
 
 <script>
 (function(){
+  var SUB_URL = 'https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry';
+  var SUB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycG92eXlid2thcndpemNpY3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MzE4MTUsImV4cCI6MjExMDQwNzgxNX0.3fqKo9DMMYOux62pMxGUmBbbaq3Kw-3CPzrTxRxy6bI';
+  var PAGE_LANG = 'hu';
+  var PAGE_PRODUCT = "Hungary import guide";
+
   var form = document.getElementById('lead-form');
   var msg  = document.getElementById('form-msg');
+
   function show(txt, ok){
     msg.textContent = txt;
     msg.className = ok ? 'ok' : 'err';
     msg.style.display = 'block';
   }
+
   form.addEventListener('submit', function(e){
-    if (form.elements['company'].value !== '') { show('Köszönjük! Hamarosan jelentkezünk.', true); form.reset(); e.preventDefault(); return; }
-    var payload = {
-      name:     form.elements['name'].value.trim(),
-      whatsapp: form.elements['whatsapp'].value.trim(),
-      message:  form.elements['message'].value.trim()
-    };
-    if (!payload.name || !payload.whatsapp) {
+    if (form.elements['company'].value !== '') { show("Köszönjük!", true); form.reset(); e.preventDefault(); return; }
+
+    var fieldVal = function(n){ var el = form.elements[n]; return el ? (el.value||'').trim() : ''; };
+    var nameVal = fieldVal('name');
+    var emailVal = fieldVal('email');
+    var whatsappVal = fieldVal('whatsapp');
+    var messageVal = fieldVal('message');
+    var contactVal = [emailVal, whatsappVal].filter(Boolean).join(' | ');
+
+    if (!nameVal || (!emailVal && !whatsappVal)) {
       e.preventDefault();
-      show('Kérjük, adja meg a nevét és egy elérhetőséget (WhatsApp vagy e-mail).', false);
+      show("Kérjük, adja meg a nevét és egy elérhetőséget (WhatsApp vagy e-mail).", false);
       return;
     }
+
+    function extraBlock(){
+      var rows = [
+        ['Certification', fieldVal('cert')],
+        ['Target price (USD per unit)', fieldVal('target_price')],
+        ['Required lead time', fieldVal('lead_time')],
+        ['Inspection', fieldVal('inspection')],
+        ['Shipment / consolidation', fieldVal('consolidation')]
+      ];
+      var lines = [];
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][1]) lines.push(rows[i][0] + ': ' + rows[i][1]);
+      }
+      return lines.length ? '\n\nAdditional quote details:\n' + lines.join('\n') : '';
+    }
+
     e.preventDefault();
+    var fullMessage = messageVal + extraBlock();
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
-    fetch(form.action, {
+    var firstName = nameVal.split(' ')[0];
+    show("Kérelem elküldése…", true);
+
+    var mailed = Promise.resolve(false);
+    try {
+      var mailSubject = '[Inquiry] [Guide] ' + [PAGE_PRODUCT, nameVal, contactVal].filter(Boolean).join(' | ');
+      if (mailSubject.length > 140) mailSubject = mailSubject.slice(0, 137) + '...';
+      var mb = new URLSearchParams();
+      mb.set('_subject', mailSubject);
+      mb.set('_template', 'basic');
+      mb.set('Name', nameVal);
+      mb.set('Email', emailVal);
+      mb.set('WhatsApp', whatsappVal);
+      mb.set('Contact', contactVal);
+      mb.set('Product', PAGE_PRODUCT);
+      mb.set('Message', fullMessage);
+      mb.set('Language', PAGE_LANG);
+      mb.set('Page', location.href);
+      if (emailVal.indexOf('@') > 0) mb.set('_replyto', emailVal);
+      mailed = fetch('https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        body: mb.toString()
+      }).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return !!(j && String(j.success) === 'true'); })
+        .catch(function(){ return false; });
+    } catch (err) {}
+
+    fetch(SUB_URL, {
       method: 'POST',
-      headers: {'Accept': 'application/json'},
-      body: new FormData(form)
-    }).then(function(r){
-      if (!r.ok) throw new Error('bad status');
-      return r.json();
-    }).then(function(d){
-      done(true, '✓ Köszönjük, ' + payload.name.split(' ')[0] + '! Ajánlatkérését megkaptuk. 24 órán belül válaszolunk.');
-    }).catch(function(){
-      done(false, 'Sajnáljuk, a beküldés nem sikerült. Kérjük, írjon nekünk közvetlenül a zhoubiao@zhoubiaotrade.cn címre.');
+      headers: {
+        'apikey': SUB_KEY,
+        'Authorization': 'Bearer ' + SUB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({
+        p_name: nameVal,
+        p_contact: contactVal,
+        p_country: '',
+        p_product: PAGE_PRODUCT,
+        p_quantity: '',
+        p_budget: '',
+        p_message: fullMessage,
+        p_language: PAGE_LANG
+      })
+    })
+    .then(function(res){
+      if (!res.ok) throw new Error('bad status');
+      return res.json().catch(function(){ return null; });
+    })
+    .then(function(id){
+      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ Köszönjük, {n}! Ajánlatkérését megkaptuk. 24 órán belül válaszolunk. ID: QS-{id}.".replace('{n}', firstName).replace('{id}', id));
+      else throw new Error('empty id');
+    })
+    .catch(function(){
+      mailed.then(function(ok){
+        if (ok) done(true, "✓ Köszönjük, {n}! Ajánlatkérését megkaptuk. 24 órán belül válaszolunk.".replace('{n}', firstName));
+        else done(false, "Sajnáljuk, a beküldés nem sikerült. Kérjük, írjon nekünk közvetlenül a zhoubiao@zhoubiaotrade.cn címre.");
+      });
     });
   });
 })();
