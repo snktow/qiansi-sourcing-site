@@ -459,12 +459,8 @@
     if (leadTimeVal) extraLines.push('Lead time: ' + leadTimeVal);
     if (inspectionVal) extraLines.push('Inspection: ' + inspectionVal);
     if (consolidationVal) extraLines.push('Consolidation: ' + consolidationVal);
-    var extraBlock = extraLines.length ? 'Additional quote details:
-' + extraLines.join('
-') : '';
-    var fullMessage = messageVal + (extraBlock ? (messageVal ? '
-
-' : '') + extraBlock : '');
+    var extraBlock = extraLines.length ? 'Additional quote details:\n' + extraLines.join('\n') : '';
+    var fullMessage = messageVal + (extraBlock ? (messageVal ? '\n\n' : '') + extraBlock : '');
     show('جارٍ إرسال طلبك…', true);
 
     var mailed = Promise.resolve(false);
