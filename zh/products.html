@@ -571,7 +571,19 @@
           <input type="text" id="whatsapp" name="whatsapp" required placeholder="WhatsApp 号码或邮箱">
         </div>
       </div>
-      <div class="field">
+            <div class="field">
+        <label for="product">感兴趣的品类</label>
+        <select id="product" name="product">
+          <option value="">全部品类 / 还没定</option>
+          <option value="建材">建材</option>
+          <option value="光伏储能">光伏储能</option>
+          <option value="汽车配件">汽车配件</option>
+          <option value="小家电">小家电</option>
+          <option value="五金工具">五金工具</option>
+          <option value="LED 照明">LED 照明</option>
+        </select>
+      </div>
+<div class="field">
         <label for="message">需要哪个品类？数量多少？</label>
         <textarea id="message" name="message" placeholder="例如：LED 灯带——完整目录 + 价目表，200 卷，发往圣保罗"></textarea>
       </div>
@@ -616,6 +628,15 @@
   // 线索收集：原生表单 POST 到 FormSubmit（静态托管的免费邮件端点）。
   // 首次提交会向 zhoubiao@zhoubiaotrade.cn 发送激活邮件；点击链接激活后即可正常收件。
 
+    // 线索收集 —— 每次提交双写：
+  //   1) Supabase RPC submit_inquiry（主存，返回询盘编号给买家）
+  //   2) FormSubmit 邮件副本到联系邮箱（兜底凭证，绝不作为唯一通道）
+  // 数据库写入失败但邮件已发出时，询盘没有丢失，不要拒买家；
+  // 两条都失败才如实报错，绝不假装成功。
+  var SUB_URL = 'https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry';
+  var SUB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycG92eXlid2thcndpemNpY3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MzE4MTUsImV4cCI6MjExMDQwNzgxNX0.3fqKo9DMMYOux62pMxGUmBbbaq3Kw-3CPzrTxRxy6bI';
+  var PAGE_LANG = 'zh';
+
   var form = document.getElementById('lead-form');
   var msg  = document.getElementById('form-msg');
 
@@ -629,33 +650,76 @@
     // 蜜罐——静默忽略机器人提交
     if (form.elements['company'].value !== '') { show('感谢您！我们会尽快与您联系。', true); form.reset(); e.preventDefault(); return; }
 
-    var payload = {
-      name:     form.elements['name'].value.trim(),
-      whatsapp: form.elements['whatsapp'].value.trim(),
-      message:  form.elements['message'].value.trim()
-    };
+    var fieldVal = function(n){ var el = form.elements[n]; return el ? (el.value||'').trim() : ''; };
+    var nameVal    = fieldVal('name');
+    var contactVal = fieldVal('whatsapp');
+    var productVal = fieldVal('product');
+    var messageVal = fieldVal('message');
 
-    if (!payload.name || !payload.whatsapp) {
+    if (!nameVal || !contactVal) {
       e.preventDefault();
       show('请填写姓名和联系方式（WhatsApp 或邮箱）。', false);
       return;
     }
 
-    // 有 JS 时用 fetch 提交到 FormSubmit，以便页内显示结果；
-    // fetch 失败时回退为原生表单 POST。
     e.preventDefault();
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
-    fetch(form.action, {
+    var firstName = nameVal.split(' ')[0];
+    show('正在提交…', true);
+
+    var mailed = Promise.resolve(false);
+    try {
+      var mailSubject = '[询盘] [产品页] ' + [productVal, nameVal, contactVal].filter(Boolean).join(' | ');
+      if (mailSubject.length > 140) mailSubject = mailSubject.slice(0, 137) + '...';
+      var mb = new URLSearchParams();
+      mb.set('_subject', mailSubject);
+      mb.set('_template', 'basic');
+      mb.set('Name', nameVal);
+      mb.set('Contact', contactVal);
+      mb.set('Product', productVal);
+      mb.set('Message', messageVal);
+      mb.set('Language', PAGE_LANG);
+      mb.set('Page', location.href);
+      if (contactVal.indexOf('@') > 0) mb.set('_replyto', contactVal);
+      mailed = fetch('https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        body: mb.toString()
+      }).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return !!(j && String(j.success) === 'true'); })
+        .catch(function(){ return false; });
+    } catch (err) {}
+
+    fetch(SUB_URL, {
       method: 'POST',
-      headers: {'Accept': 'application/json'},
-      body: new FormData(form)
-    }).then(function(r){
-      if (!r.ok) throw new Error('bad status');
-      return r.json();
-    }).then(function(d){
-      done(true, '✓ 已收到您的目录索取，' + payload.name.trim() + '！我们将在 24 小时内回复。');
-    }).catch(function(){
-      done(false, '提交失败，请直接邮件联系：zhoubiao@zhoubiaotrade.cn');
+      headers: {
+        'apikey': SUB_KEY,
+        'Authorization': 'Bearer ' + SUB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({
+        p_name: nameVal,
+        p_contact: contactVal,
+        p_country: '',
+        p_product: productVal || '索取产品目录',
+        p_quantity: '',
+        p_budget: '',
+        p_message: messageVal,
+        p_language: PAGE_LANG
+      })
+    })
+    .then(function(res){ return res.json().catch(function(){ return null; }); })
+    .then(function(id){
+      if (id) done(true, '✓ 已收到您的目录索取，{n}！询盘编号 QS-{id}，我们将在 24 小时内回复。'.replace('{n}', firstName).replace('{id}', id));
+      else throw new Error('empty id');
+    })
+    .catch(function(){
+      mailed.then(function(ok){
+        if (ok) done(true, '✓ 已收到您的目录索取，{n}！我们将在 24 小时内回复。'.replace('{n}', firstName));
+        else done(false, '提交失败，请直接邮件联系：zhoubiao@zhoubiaotrade.cn');
+      });
     });
   });
 })();
