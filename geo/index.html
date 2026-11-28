@@ -348,18 +348,44 @@
     }
     e.preventDefault();
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
-    fetch(form.action, {
+    var SUB_URL = 'https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry';
+    var SUB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycG92eXlid2thcndpemNpY3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MzE4MTUsImV4cCI6MjExMDQwNzgxNX0.3fqKo9DMMYOux62pMxGUmBbbaq3Kw-3CPzrTxRxy6bI';
+    var mailed = fetch(form.action, {
       method: 'POST',
+      keepalive: true,
       headers: {'Accept': 'application/json'},
       body: new FormData(form)
-    }).then(function(r){
-      if (!r.ok) throw new Error('bad status');
-      return r.json();
-    }).then(function(d){
-      done(true, '✓ Thank you, ' + payload.name.split(' ')[0] + '! Your market report request has been received. We will send it to your contact within 24 hours.');
-    }).catch(function(){
-      done(false, 'Sorry, submission failed. Please email us directly at zhoubiao@zhoubiaotrade.cn');
-    });
+    }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+
+    fetch(SUB_URL, {
+      method: 'POST',
+      headers: {
+        'apikey': SUB_KEY,
+        'Authorization': 'Bearer ' + SUB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({
+        p_name: payload.name,
+        p_contact: payload.whatsapp,
+        p_country: form.elements['target_market'] ? form.elements['target_market'].value.trim() : '',
+        p_product: 'HS lookup: ' + payload.hs_keyword,
+        p_quantity: '',
+        p_budget: '',
+        p_message: form.elements['message'] ? form.elements['message'].value.trim() : '',
+        p_language: 'en'
+      })
+    }).then(function(res){ return res.json().catch(function(){ return null; }); })
+      .then(function(id){
+        if (id) done(true, '✓ Thank you, ' + payload.name.split(' ')[0] + '! Your market report request is registered. Reference ID: QS-{id}. We will reply within 24 hours.'.replace('{id}', id));
+        else throw new Error('empty id');
+      })
+      .catch(function(){
+        mailed.then(function(ok){
+          if (ok) done(true, '✓ Thank you, ' + payload.name.split(' ')[0] + '! Your market report request has been received. We will send it to your contact within 24 hours.');
+          else done(false, 'Sorry, submission failed. Please email us directly at zhoubiao@zhoubiaotrade.cn');
+        });
+      });
   });
 })();
 </script>
