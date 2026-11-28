@@ -475,7 +475,7 @@
 
     if (!nameVal || (!emailVal && !whatsappVal)) {
       e.preventDefault();
-      show("Please fill in your name and a contact (WhatsApp or email).", false);
+      show("कृपया आफ्नो नाम र सम्पर्क (WhatsApp वा इमेल) भर्नुहोस्।", false);
       return;
     }
 
@@ -550,13 +550,13 @@
       return res.json().catch(function(){ return null; });
     })
     .then(function(id){
-      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ Thank you, {n}! Your request has been received. We will reply within 24 hours. ID: QS-{id}.".replace('{n}', firstName).replace('{id}', id));
+      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ धन्यवाद {n}! तपाईंको अनुरोध दर्ता भयो। सन्दर्भ नम्बर: QS-{id}। हामी २४ घण्टाभित्र सम्पर्क गर्नेछौं।".replace('{n}', firstName).replace('{id}', id));
       else throw new Error('empty id');
     })
     .catch(function(){
       mailed.then(function(ok){
-        if (ok) done(true, "✓ Thank you, {n}! Your request has been received. We will reply within 24 hours.".replace('{n}', firstName));
-        else done(false, "Sorry, submission failed. Please email us directly at zhoubiao@zhoubiaotrade.cn");
+        if (ok) done(true, "✓ धन्यवाद {n}! हामीले तपाईंको अनुरोध प्राप्त गर्यौं र २४ घण्टाभित्र जवाफ दिनेछौं।".replace('{n}', firstName));
+        else done(false, "क्षमा गर्नुहोस्, पठाउन सकिएन। कृपया zhoubiao@zhoubiaotrade.cn मा इमेल गर्नुहोस्।");
       });
     });
   });

@@ -464,7 +464,7 @@
 
     if (!nameVal || (!emailVal && !whatsappVal)) {
       e.preventDefault();
-      show("Please fill in your name and a contact (WhatsApp or email).", false);
+      show("กรุณากรอกชื่อและช่องทางติดต่อ (WhatsApp หรืออีเมล)", false);
       return;
     }
 
@@ -539,13 +539,13 @@
       return res.json().catch(function(){ return null; });
     })
     .then(function(id){
-      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ Thank you, {n}! Your request has been received. We will reply within 24 hours. ID: QS-{id}.".replace('{n}', firstName).replace('{id}', id));
+      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ ขอบคุณ {n}! ได้รับคำขอของคุณแล้ว หมายเลขอ้างอิง: QS-{id} เราจะติดต่อกลับภายใน 24 ชั่วโมง".replace('{n}', firstName).replace('{id}', id));
       else throw new Error('empty id');
     })
     .catch(function(){
       mailed.then(function(ok){
-        if (ok) done(true, "✓ Thank you, {n}! Your request has been received. We will reply within 24 hours.".replace('{n}', firstName));
-        else done(false, "Sorry, submission failed. Please email us directly at zhoubiao@zhoubiaotrade.cn");
+        if (ok) done(true, "✓ ขอบคุณ {n}! เราได้รับคำขอของคุณแล้ว จะติดต่อกลับภายใน 24 ชั่วโมง".replace('{n}', firstName));
+        else done(false, "ขออภัย ส่งไม่สำเร็จ กรุณาอีเมลถึง zhoubiao@zhoubiaotrade.cn");
       });
     });
   });

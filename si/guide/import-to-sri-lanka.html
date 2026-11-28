@@ -453,7 +453,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;text-al
 
     if (!nameVal || (!emailVal && !whatsappVal)) {
       e.preventDefault();
-      show("Please fill in your name and a contact (WhatsApp or email).", false);
+      show("කරුණාකර ඔබේ නම සහ සම්බන්ධතාව (WhatsApp හෝ ඊමේල්) පිරවන්න.", false);
       return;
     }
 
@@ -528,13 +528,13 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;text-al
       return res.json().catch(function(){ return null; });
     })
     .then(function(id){
-      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ Thank you, {n}! Your request has been received. We will reply within 24 hours. ID: QS-{id}.".replace('{n}', firstName).replace('{id}', id));
+      if (id !== null && id !== undefined && id !== '' && typeof id !== 'object') done(true, "✓ ස්තූතියි {n}! ඔබේ ඉල්ලීම ලියාපදිංචි විය. යොමු අංකය: QS-{id}. අපි පැය 24ක් තුළ සම්බන්ධ වන්නෙමු.".replace('{n}', firstName).replace('{id}', id));
       else throw new Error('empty id');
     })
     .catch(function(){
       mailed.then(function(ok){
-        if (ok) done(true, "✓ Thank you, {n}! Your request has been received. We will reply within 24 hours.".replace('{n}', firstName));
-        else done(false, "Sorry, submission failed. Please email us directly at zhoubiao@zhoubiaotrade.cn");
+        if (ok) done(true, "✓ ස්තූතියි {n}! අපි ඔබේ ඉල්ලීම ලබාගත් අතර පැය 24ක් තුළ පිළිතුරු දෙන්නෙමු.".replace('{n}', firstName));
+        else done(false, "සමාවන්න, යැවීම අසාර්ථකයි. කරුණාකර zhoubiao@zhoubiaotrade.cn වෙත ඊමේල් කරන්න.");
       });
     });
   });
