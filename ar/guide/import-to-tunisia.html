@@ -105,9 +105,13 @@
   @media(max-width:640px){.row{grid-template-columns:1fr}}
   .field{margin-bottom:16px}
   label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:6px}
-  input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#FCFDFE;color:var(--text)}
-  input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+  input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#FCFDFE;color:var(--text)}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
   textarea{min-height:110px;resize:vertical}
+  .more-fields{margin:0 0 16px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#FCFDFE}
+  .more-fields summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--navy)}
+  .more-fields[open] summary{margin-bottom:16px}
+  .more-fields .field:last-child{margin-bottom:0}
   form .btn{width:100%;margin-top:6px;font-size:1.05rem}
   #form-msg{margin-top:14px;text-align:center;font-weight:600;display:none}
   #form-msg.ok{color:#1B7A43}
@@ -314,14 +318,63 @@
           <input type="text" id="name" name="name" required placeholder="مثال: أحمد التونسي">
         </div>
         <div class="field">
-          <label for="whatsapp">واتساب أو البريد الإلكتروني *</label>
-          <input type="text" id="whatsapp" name="whatsapp" required placeholder="رقم واتساب أو بريد إلكتروني">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com">
         </div>
+      </div>
+      <div class="field">
+        <label for="whatsapp">واتساب</label>
+        <input type="text" id="whatsapp" name="whatsapp" autocomplete="tel" placeholder="رقم واتساب مع رمز الدولة">
       </div>
       <div class="field">
         <label for="message">المنتج والكمية والمدينة المستهدفة؟</label>
         <textarea id="message" name="message" placeholder="مثال: شرائط إضاءة LED — 200 لفة، الشحن إلى تونس"></textarea>
       </div>
+      <details class="more-fields">
+        <summary>أضف 5 تفاصيل للحصول على عرض سعر أدق (اختياري)</summary>
+        <div class="field">
+          <label for="cert">الشهادة المطلوبة</label>
+          <select id="cert" name="cert">
+            <option value="">اختر الشهادة</option>
+            <option value="CE">CE</option>
+            <option value="SASO-SABER">SASO-SABER</option>
+            <option value="FCC">FCC</option>
+            <option value="RoHS">RoHS</option>
+            <option value="not needed">غير مطلوبة</option>
+            <option value="not sure">لست متأكدًا</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="target_price">السعر المستهدف (دولار أمريكي للوحدة)</label>
+          <input type="text" id="target_price" name="target_price" placeholder="مثال: 2.50">
+        </div>
+        <div class="field">
+          <label for="lead_time">مدة التوريد المطلوبة</label>
+          <select id="lead_time" name="lead_time">
+            <option value="">اختر المدة</option>
+            <option value="within 30 days">خلال 30 يومًا</option>
+            <option value="45 days">45 يومًا</option>
+            <option value="60+ days">60 يومًا أو أكثر</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inspection">الفحص قبل الشحن</label>
+          <select id="inspection" name="inspection">
+            <option value="">اختر خيار الفحص</option>
+            <option value="pre-shipment inspection with photos+video">فحص قبل الشحن مع الصور والفيديو</option>
+            <option value="not needed">غير مطلوب</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="consolidation">طريقة الشحن والتجميع</label>
+          <select id="consolidation" name="consolidation">
+            <option value="">اختر طريقة الشحن</option>
+            <option value="FCL">حاوية كاملة (FCL)</option>
+            <option value="LCL">شحن مجمّع (LCL)</option>
+            <option value="small parcel">طرد صغير</option>
+          </select>
+        </div>
+      </details>
       <button type="submit" class="btn">احصل على عرض السعر</button>
       <div id="form-msg" role="status"></div>
       <p class="form-note">تُستخدم معلوماتك فقط للرد على استفسارك.</p>
@@ -362,38 +415,115 @@
 
 <script>
 (function(){
+  var SUB_URL = 'https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry';
+  var SUB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycG92eXlid2thcndpemNpY3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MzE4MTUsImV4cCI6MjExMDQwNzgxNX0.3fqKo9DMMYOux62pMxGUmBbbaq3Kw-3CPzrTxRxy6bI';
+  var PAGE_LANG = 'ar';
+  var PAGE_PRODUCT = 'Tunisia import guide';
+
   var form = document.getElementById('lead-form');
   var msg  = document.getElementById('form-msg');
+
   function show(txt, ok){
     msg.textContent = txt;
     msg.className = ok ? 'ok' : 'err';
     msg.style.display = 'block';
   }
+
   form.addEventListener('submit', function(e){
-    if (form.elements['company'].value !== '') { show('شكرًا! سنرد عليك في أقرب وقت.', true); form.reset(); e.preventDefault(); return; }
-    var payload = {
-      name:     form.elements['name'].value.trim(),
-      whatsapp: form.elements['whatsapp'].value.trim(),
-      message:  form.elements['message'].value.trim()
-    };
-    if (!payload.name || !payload.whatsapp) {
+    if (form.elements['company'].value !== '') { show('شكرًا! سنعاود الاتصال بك قريبًا.', true); form.reset(); e.preventDefault(); return; }
+
+    var fieldVal = function(n){ var el = form.elements[n]; return el ? (el.value||'').trim() : ''; };
+    var nameVal = fieldVal('name');
+    var emailVal = fieldVal('email');
+    var whatsappVal = fieldVal('whatsapp');
+    var messageVal = fieldVal('message');
+
+    if (!nameVal || (!emailVal && !whatsappVal)) {
       e.preventDefault();
-      show('يرجى تعبئة الاسم ووسيلة تواصل (واتساب أو بريد إلكتروني).', false);
+      show('يرجى إدخال الاسم وتقديم البريد الإلكتروني أو رقم واتساب.', false);
       return;
     }
+
     e.preventDefault();
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
-    fetch(form.action, {
+    var firstName = nameVal.split(' ')[0];
+    var contactVal = [emailVal, whatsappVal].filter(Boolean).join(' | ');
+    var extraLines = [];
+    var certVal = fieldVal('cert');
+    var targetPriceVal = fieldVal('target_price');
+    var leadTimeVal = fieldVal('lead_time');
+    var inspectionVal = fieldVal('inspection');
+    var consolidationVal = fieldVal('consolidation');
+    if (certVal) extraLines.push('Certification: ' + certVal);
+    if (targetPriceVal) extraLines.push('Target price (USD per unit): ' + targetPriceVal);
+    if (leadTimeVal) extraLines.push('Lead time: ' + leadTimeVal);
+    if (inspectionVal) extraLines.push('Inspection: ' + inspectionVal);
+    if (consolidationVal) extraLines.push('Consolidation: ' + consolidationVal);
+    var extraBlock = extraLines.length ? 'Additional quote details:
+' + extraLines.join('
+') : '';
+    var fullMessage = messageVal + (extraBlock ? (messageVal ? '
+
+' : '') + extraBlock : '');
+    show('جارٍ إرسال طلبك…', true);
+
+    var mailed = Promise.resolve(false);
+    try {
+      var mailSubject = '[Inquiry] [Guide] ' + [PAGE_PRODUCT, nameVal, contactVal].filter(Boolean).join(' | ');
+      if (mailSubject.length > 140) mailSubject = mailSubject.slice(0, 137) + '...';
+      var mb = new URLSearchParams();
+      mb.set('_subject', mailSubject);
+      mb.set('_template', 'basic');
+      mb.set('Name', nameVal);
+      mb.set('Email', emailVal);
+      mb.set('WhatsApp', whatsappVal);
+      mb.set('Product', PAGE_PRODUCT);
+      mb.set('Message', fullMessage);
+      mb.set('Language', PAGE_LANG);
+      mb.set('Page', location.href);
+      if (emailVal) mb.set('_replyto', emailVal);
+      mailed = fetch('https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        body: mb.toString()
+      }).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return !!(j && String(j.success) === 'true'); })
+        .catch(function(){ return false; });
+    } catch (err) {}
+
+    fetch(SUB_URL, {
       method: 'POST',
-      headers: {'Accept': 'application/json'},
-      body: new FormData(form)
-    }).then(function(r){
-      if (!r.ok) throw new Error('bad status');
-      return r.json();
-    }).then(function(d){
-      done(true, '✓ شكرًا, ' + payload.name.split(' ')[0] + '! تم استلام طلبك. سنرد خلال 24 ساعة.');
-    }).catch(function(){
-      done(false, 'عذرًا، فشل الإرسال. يرجى مراسلتنا مباشرة على zhoubiao@zhoubiaotrade.cn');
+      headers: {
+        'apikey': SUB_KEY,
+        'Authorization': 'Bearer ' + SUB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({
+        p_name: nameVal,
+        p_contact: contactVal,
+        p_country: '',
+        p_product: PAGE_PRODUCT,
+        p_quantity: '',
+        p_budget: '',
+        p_message: fullMessage,
+        p_language: PAGE_LANG
+      })
+    })
+    .then(function(res){
+      if (!res.ok) throw new Error('bad status');
+      return res.json().catch(function(){ return null; });
+    })
+    .then(function(id){
+      if (id) done(true, '✓ شكرًا، {n}! تم تسجيل طلبك. رقم المرجع: QS-{id}. سنرد خلال 24 ساعة.'.replace('{n}', firstName).replace('{id}', id));
+      else throw new Error('empty id');
+    })
+    .catch(function(){
+      mailed.then(function(ok){
+        if (ok) done(true, '✓ شكرًا، {n}! تم استلام طلبك. سنرد خلال 24 ساعة.'.replace('{n}', firstName));
+        else done(false, 'عذرًا، فشل الإرسال. يرجى مراسلتنا مباشرة على zhoubiao@zhoubiaotrade.cn');
+      });
     });
   });
 })();

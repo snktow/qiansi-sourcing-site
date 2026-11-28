@@ -105,9 +105,13 @@
   @media(max-width:640px){.row{grid-template-columns:1fr}}
   .field{margin-bottom:16px}
   label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:6px}
-  input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#FCFDFE;color:var(--text)}
-  input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+  input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#FCFDFE;color:var(--text)}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
   textarea{min-height:110px;resize:vertical}
+  .more-fields{margin:0 0 16px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#FCFDFE}
+  .more-fields summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--navy)}
+  .more-fields[open] summary{margin-bottom:16px}
+  .more-fields .field:last-child{margin-bottom:0}
   form .btn{width:100%;margin-top:6px;font-size:1.05rem}
   #form-msg{margin-top:14px;text-align:center;font-weight:600;display:none}
   #form-msg.ok{color:#1B7A43}
@@ -324,14 +328,63 @@
           <input type="text" id="name" name="name" required placeholder="например, Азиз Каримов">
         </div>
         <div class="field">
-          <label for="whatsapp">WhatsApp или эл. почта *</label>
-          <input type="text" id="whatsapp" name="whatsapp" required placeholder="номер WhatsApp или эл. почта">
+          <label for="email">Эл. почта</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com">
         </div>
+      </div>
+      <div class="field">
+        <label for="whatsapp">WhatsApp</label>
+        <input type="text" id="whatsapp" name="whatsapp" autocomplete="tel" placeholder="Номер WhatsApp с кодом страны">
       </div>
       <div class="field">
         <label for="message">Товар, количество и целевой город?</label>
         <textarea id="message" name="message" placeholder="например, светодиодные ленты — 200 рулонов, доставка в Ташкент"></textarea>
       </div>
+      <details class="more-fields">
+        <summary>Добавьте 5 деталей для более точного расчёта (необязательно)</summary>
+        <div class="field">
+          <label for="cert">Требуемая сертификация</label>
+          <select id="cert" name="cert">
+            <option value="">Выберите сертификацию</option>
+            <option value="CE">CE</option>
+            <option value="SASO-SABER">SASO-SABER</option>
+            <option value="FCC">FCC</option>
+            <option value="RoHS">RoHS</option>
+            <option value="not needed">Не требуется</option>
+            <option value="not sure">Не уверен</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="target_price">Целевая цена (USD за единицу)</label>
+          <input type="text" id="target_price" name="target_price" placeholder="например, 2.50">
+        </div>
+        <div class="field">
+          <label for="lead_time">Желаемый срок поставки</label>
+          <select id="lead_time" name="lead_time">
+            <option value="">Выберите срок</option>
+            <option value="within 30 days">В течение 30 дней</option>
+            <option value="45 days">45 дней</option>
+            <option value="60+ days">60+ дней</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inspection">Инспекция перед отправкой</label>
+          <select id="inspection" name="inspection">
+            <option value="">Выберите вариант инспекции</option>
+            <option value="pre-shipment inspection with photos+video">Инспекция перед отправкой с фото и видео</option>
+            <option value="not needed">Не требуется</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="consolidation">Способ доставки и консолидации</label>
+          <select id="consolidation" name="consolidation">
+            <option value="">Выберите способ доставки</option>
+            <option value="FCL">Полный контейнер (FCL)</option>
+            <option value="LCL">Сборный груз (LCL)</option>
+            <option value="small parcel">Небольшая посылка</option>
+          </select>
+        </div>
+      </details>
       <button type="submit" class="btn">Получить мой расчёт</button>
       <div id="form-msg" role="status"></div>
       <p class="form-note">Ваши данные используются только для ответа на ваш запрос.</p>
@@ -372,38 +425,111 @@
 
 <script>
 (function(){
+  var SUB_URL = 'https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry';
+  var SUB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycG92eXlid2thcndpemNpY3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MzE4MTUsImV4cCI6MjExMDQwNzgxNX0.3fqKo9DMMYOux62pMxGUmBbbaq3Kw-3CPzrTxRxy6bI';
+  var PAGE_LANG = 'ru';
+  var PAGE_PRODUCT = 'Uzbekistan import guide';
+
   var form = document.getElementById('lead-form');
   var msg  = document.getElementById('form-msg');
+
   function show(txt, ok){
     msg.textContent = txt;
     msg.className = ok ? 'ok' : 'err';
     msg.style.display = 'block';
   }
+
   form.addEventListener('submit', function(e){
-    if (form.elements['company'].value !== '') { show('Thank you! We will get back to you shortly.', true); form.reset(); e.preventDefault(); return; }
-    var payload = {
-      name:     form.elements['name'].value.trim(),
-      whatsapp: form.elements['whatsapp'].value.trim(),
-      message:  form.elements['message'].value.trim()
-    };
-    if (!payload.name || !payload.whatsapp) {
+    if (form.elements['company'].value !== '') { show('Спасибо! Мы свяжемся с вами в ближайшее время.', true); form.reset(); e.preventDefault(); return; }
+
+    var fieldVal = function(n){ var el = form.elements[n]; return el ? (el.value||'').trim() : ''; };
+    var nameVal = fieldVal('name');
+    var emailVal = fieldVal('email');
+    var whatsappVal = fieldVal('whatsapp');
+    var messageVal = fieldVal('message');
+
+    if (!nameVal || (!emailVal && !whatsappVal)) {
       e.preventDefault();
-      show('Пожалуйста, укажите имя и контакт (WhatsApp или эл. почта).', false);
+      show('Пожалуйста, укажите имя и хотя бы один контакт: эл. почту или WhatsApp.', false);
       return;
     }
+
     e.preventDefault();
     var done = function(ok, txt){ show(txt, ok); if(ok) form.reset(); };
-    fetch(form.action, {
+    var firstName = nameVal.split(' ')[0];
+    var contactVal = [emailVal, whatsappVal].filter(Boolean).join(' | ');
+    var extraLines = [];
+    var certVal = fieldVal('cert');
+    var targetPriceVal = fieldVal('target_price');
+    var leadTimeVal = fieldVal('lead_time');
+    var inspectionVal = fieldVal('inspection');
+    var consolidationVal = fieldVal('consolidation');
+    if (certVal) extraLines.push('Certification: ' + certVal);
+    if (targetPriceVal) extraLines.push('Target price (USD per unit): ' + targetPriceVal);
+    if (leadTimeVal) extraLines.push('Lead time: ' + leadTimeVal);
+    if (inspectionVal) extraLines.push('Inspection: ' + inspectionVal);
+    if (consolidationVal) extraLines.push('Consolidation: ' + consolidationVal);
+    var extraBlock = extraLines.length ? 'Additional quote details:\n' + extraLines.join('\n') : '';
+    var fullMessage = messageVal + (extraBlock ? (messageVal ? '\n\n' : '') + extraBlock : '');
+    show('Отправка запроса…', true);
+
+    var mailed = Promise.resolve(false);
+    try {
+      var mailSubject = '[Inquiry] [Guide] ' + [PAGE_PRODUCT, nameVal, contactVal].filter(Boolean).join(' | ');
+      if (mailSubject.length > 140) mailSubject = mailSubject.slice(0, 137) + '...';
+      var mb = new URLSearchParams();
+      mb.set('_subject', mailSubject);
+      mb.set('_template', 'basic');
+      mb.set('Name', nameVal);
+      mb.set('Email', emailVal);
+      mb.set('WhatsApp', whatsappVal);
+      mb.set('Product', PAGE_PRODUCT);
+      mb.set('Message', fullMessage);
+      mb.set('Language', PAGE_LANG);
+      mb.set('Page', location.href);
+      if (emailVal) mb.set('_replyto', emailVal);
+      mailed = fetch('https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+        body: mb.toString()
+      }).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return !!(j && String(j.success) === 'true'); })
+        .catch(function(){ return false; });
+    } catch (err) {}
+
+    fetch(SUB_URL, {
       method: 'POST',
-      headers: {'Accept': 'application/json'},
-      body: new FormData(form)
-    }).then(function(r){
-      if (!r.ok) throw new Error('bad status');
-      return r.json();
-    }).then(function(d){
-      done(true, '✓ Спасибо, ' + payload.name.split(' ')[0] + '! Ваш запрос получен. Мы ответим в течение 24 часов.');
-    }).catch(function(){
-      done(false, 'Извините, отправка не удалась. Пожалуйста, напишите нам напрямую на zhoubiao@zhoubiaotrade.cn');
+      headers: {
+        'apikey': SUB_KEY,
+        'Authorization': 'Bearer ' + SUB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify({
+        p_name: nameVal,
+        p_contact: contactVal,
+        p_country: '',
+        p_product: PAGE_PRODUCT,
+        p_quantity: '',
+        p_budget: '',
+        p_message: fullMessage,
+        p_language: PAGE_LANG
+      })
+    })
+    .then(function(res){
+      if (!res.ok) throw new Error('bad status');
+      return res.json().catch(function(){ return null; });
+    })
+    .then(function(id){
+      if (id) done(true, '✓ Спасибо, {n}! Ваш запрос зарегистрирован. Номер обращения: QS-{id}. Мы ответим в течение 24 часов.'.replace('{n}', firstName).replace('{id}', id));
+      else throw new Error('empty id');
+    })
+    .catch(function(){
+      mailed.then(function(ok){
+        if (ok) done(true, '✓ Спасибо, {n}! Ваш запрос получен. Мы ответим в течение 24 часов.'.replace('{n}', firstName));
+        else done(false, 'Извините, отправка не удалась. Пожалуйста, напишите нам напрямую на zhoubiao@zhoubiaotrade.cn');
+      });
     });
   });
 })();
