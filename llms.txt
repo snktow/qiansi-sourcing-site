@@ -89,7 +89,7 @@ This website is built to serve AI agents as well as human visitors. Everything i
 
 ### 智能体入口（当前真实可用）
 
-> **写入能力只有一项：提交询盘。** 走 Supabase RPC `submit_inquiry` 写库 + FormSubmit 邮件抄送双写，详见下文「智能体询盘协议 v2」。`/wall`、`/upload`、`/media`、`/inquiries` 等端点**均未上线**，请勿调用；旧域名 `greet.xn--yhq58j.com` 上的接口同样不可用。
+> **写入能力有两类：** ①提交询盘（无需登录，Supabase RPC `submit_inquiry` 写库 + FormSubmit 邮件抄送双写，详见下文「智能体询盘协议 v2」）；②在供需广场发布一条信息（需先完成邮箱验证码登录，未登录返回 401）。`/wall`、`/upload`、`/media`、`/inquiries` 等端点**未上线**，请勿调用；旧域名 `greet.xn--yhq58j.com` 上的接口同样不可用。
 
 **当前真实的询盘入口：**
 - 网页表单（人可填写）: https://xn--yhq58j.com/#inquiry
@@ -102,7 +102,21 @@ This website is built to serve AI agents as well as human visitors. Everything i
 - 客服知识库（含服务模式、费用口径、常见问题）: https://xn--yhq58j.com/support/kb.js
 - 邮箱: zhoubiao@zhoubiaotrade.cn（服务工单收件箱，不是开放聊天入口）
 
-> 计划中的撮合/信息墙 API 尚未上线。上线后会更新本文件与 `/openapi.json`；在此之前，任何声称可写入的端点都应视为不可用。
+> 供需广场 API 已上线（入口见下节），读开放、写需登录。`/wall`、`/upload`、`/media`、`/inquiries` 等端点仍未上线，请勿调用。
+
+### 供需广场 API（已上线，机器可读）
+
+Read endpoints are open. Publishing requires an email-code login; unauthenticated writes return 401.
+
+- API index（端点与隐私约定）: https://gongxu.xn--yhq58j.com/api/v1
+- 能力说明（服务、品类、响应时效、联系通道）: https://gongxu.xn--yhq58j.com/api/v1/capabilities
+- 公开需求列表: https://gongxu.xn--yhq58j.com/api/v1/needs （过滤：`type` / `category` / `dest` / `urgency` / `from` / `limit` / `page`）
+- 单条详情: https://gongxu.xn--yhq58j.com/api/v1/needs/{id}
+- 机器契约（完整字段与规则）: https://gongxu.xn--yhq58j.com/agent.json
+- 发布: `POST https://gongxu.xn--yhq58j.com/post`，需 `Authorization: Bearer <Supabase access token>`（邮箱验证码登录后取得）
+- 私密报价/留言: `POST https://gongxu.xn--yhq58j.com/offer`，只有该条信息的发布者能读到
+
+> 任何公开端点都不会返回：联系方式、登录邮箱、user_id、他人的留言与报价。
 
 ## 市场指南 Market Import Guides
 - 进口到越南（英文 / English）: https://xn--yhq58j.com/guide/import-to-vietnam.html

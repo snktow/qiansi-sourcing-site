@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "protocol": "qiansi-agent-capabilities",
-  "generated": "2026-08-22",
+  "generated": "2026-11-29",
   "summary": "Declarative catalog of capabilities the Qiansi platform offers to AI agents. A capability labelled 'live' is implemented and callable now; a capability labelled 'planned' is declared for a future phase and is not yet callable. Use /agents/knowledge.json for facts and /llms.txt as the authoritative site description.",
   "authoritative_source": "https://xn--yhq58j.com/llms.txt",
   "capabilities": [
@@ -18,6 +18,14 @@
       "name": "Knowledge Supply (B)",
       "description": "Structured knowledge pack served as a single file. Fetch /agents/knowledge.json to obtain services, catalog price bands + MOQ, logistics, service-fee structure, market snapshots (with data dates and sources), FAQ, guide index and company about — all in one request.",
       "entrypoint": "https://xn--yhq58j.com/agents/knowledge.json",
+      "status": "live",
+      "priority": "P0"
+    },
+    {
+      "id": "supply-demand-board",
+      "name": "Supply-Demand Board (live API)",
+      "description": "Public board where buyers and suppliers post needs. Read endpoints (GET /api/v1/needs, /api/v1/needs/{id}, /api/v1/capabilities) are open. Posting requires an email-code login; replies stay private to the publisher. No public endpoint returns contact details, login email, user id or other people's replies.",
+      "entrypoint": "https://gongxu.xn--yhq58j.com/api/v1",
       "status": "live",
       "priority": "P0"
     },
