@@ -79,7 +79,7 @@ Laos, Bangladesh, Pakistan and Uzbekistan (market snapshot **2026-08-21**).
 
 ## 5. Routing
 
-- **Who we serve:** global importers and wholesalers buying factory-direct from
+- **Who we serve:** global importers and wholesalers sourcing from Chinese suppliers we screen and verify, not buying direct
   verified Chinese factories.
 - **Languages:** 中文 / English / Português (reply in the inquirer's preference,
   also vi / th / id supported).

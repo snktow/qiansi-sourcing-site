@@ -8,7 +8,7 @@
     "factory_wholesale_prices": "Factory wholesale prices from verified Chinese factories.",
     "pre_shipment_inspection": "Pre-shipment quality inspection.",
     "small_parcel_dedicated_line_logistics": "Small parcel and dedicated-line logistics.",
-    "all_category_factory_direct": "Factory-direct sourcing from verified Chinese suppliers, all categories.",
+    "all_category_factory_direct": "Supplier sourcing from Chinese suppliers we screen and verify, across six industrial categories.",
     "scope": "Serves importers and wholesalers worldwide; no market restriction.",
     "languages": [
       "en",
@@ -185,7 +185,7 @@
   ],
   "about": {
     "company": "Qiansi Sourcing (Kunming Zhoubiao Trading Co., Ltd.)",
-    "role": "A China sourcing platform serving importers and wholesalers worldwide with factory-direct supply from verified Chinese factories.",
+    "role": "A China sourcing platform serving importers and wholesalers worldwide, matching them with Chinese suppliers we screen and verify.",
     "services": [
       "factory wholesale prices",
       "pre-shipment quality inspection",
