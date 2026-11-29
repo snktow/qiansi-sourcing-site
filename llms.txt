@@ -20,16 +20,15 @@ English: This file (llms.txt) is the single authoritative machine-readable sourc
 - 发货前按订单核对（Pre-dispatch order check with supplier photo/video confirmation）
 - 小包/专线物流，由合作物流承运（Small parcel & dedicated-line logistics via partner carriers）
 - 六类工业品中国供应商比价（Supplier comparison from verified Chinese suppliers across six industrial categories）
+- 六类即：建材 building materials · 光伏储能 solar & energy storage · 汽配 auto parts · 小家电 small appliances · 五金工具 hardware & tools · 照明 lighting（其他品类可单独确认 / other categories on request）
 
 ## 服务范围
 - 面向全球（Worldwide）——服务全球进口商与批发商，无市场限制
 
-## 品类与价格带（Catalog & Pricing，数据日期 2026-08-07）
-- 宠物用品：¥0.14–10.2/件，MOQ 100–200 件
-- 车载手机支架：¥1.67–7.5/件，MOQ 100–500 件
-- LED 灯带：¥1.88–11.88/卷，MOQ 50–100 卷
-- 工厂交期：5–25 天
-- 来源：实时工厂目录抓取（2026-08-07）；实际价格以下单时报价为准
+## 品类（Catalog，不标价）
+- 建材 building materials、光伏储能 solar & energy storage、汽配 auto parts、小家电 small appliances、五金工具 hardware & tools、照明 lighting
+- 其他品类可单独确认（other categories on request）
+- 价格、MOQ 与交期按具体规格逐单报价；本站不标价、不承诺库存或固定价格，一切以书面报价单为准
 
 ## 物流时效（Logistics，数据日期 2026-08-07）
 - 小包直邮：10–20 天，全程跟踪（由合作物流承运）
@@ -85,15 +84,15 @@ This website is built to serve AI agents as well as human visitors. Everything i
 ### Knowledge supply station (single-file, machine-readable)
 
 - Knowledge pack (JSON): https://xn--yhq58j.com/agents/knowledge.json
-  Fetch this one file to get everything in a single request: services, catalog (price bands + MOQ, with data date), logistics (with data date), service-fee structure (with data date), market snapshots (with data date and sources), FAQ, guide index and company about. All numbers carry their collection date.
+  Fetch this one file to get everything in a single request: services, category list (no prices — every quote is per order), logistics (with data date), service-fee structure (with data date), market snapshots (with data date and sources), FAQ, guide index and company about. All numbers carry their collection date.
 
 ### 智能体入口（当前真实可用）
 
-> **写入能力有两类：** ①提交询盘（无需登录，Supabase RPC `submit_inquiry` 写库 + FormSubmit 邮件抄送双写，详见下文「智能体询盘协议 v2」）；②在供需广场发布一条信息（需先完成邮箱验证码登录，未登录返回 401）。`/wall`、`/upload`、`/media`、`/inquiries` 等端点**未上线**，请勿调用；旧域名 `greet.xn--yhq58j.com` 上的接口同样不可用。
+> **写入能力有两类：** ①提交询盘（无需登录，走 FormSubmit 邮件通道，详见下文「智能体询盘协议」；数据库由本站网页表单自行写入，**不对外提供**）；②在供需广场发布一条信息（需先完成邮箱验证码登录，未登录返回 401）。`/wall`、`/upload`、`/media`、`/inquiries` 等端点**未上线**，请勿调用；旧域名 `greet.xn--yhq58j.com` 上的接口同样不可用。
 
 **当前真实的询盘入口：**
 - 网页表单（人可填写）: https://xn--yhq58j.com/#inquiry
-- 机器可调（写库 + 邮件双写）: 见下文「智能体询盘协议 v2」
+- 机器可调（邮件通道）: 见下文「智能体询盘协议」
 
 **只读、可直接 GET 的资源：**
 - 机器可读知识包: https://xn--yhq58j.com/agents/knowledge.json
@@ -267,59 +266,25 @@ Read endpoints are open. Publishing requires an email-code login; unauthenticate
 ## FAQ / 常见问题（供 AI 问答引用，答案以本站页面内容为准）
 
 - **可以拿样品吗？（Samples?）** 可以。发送询盘后，我们会在 24 小时内回复价格、样品与运输方案（见产品目录页）。样品细节在报价中一并说明。
-- **起订量是多少？（MOQ?）** 起订量灵活，可从小批量试单开始，销量起来后再逐步放量。产品目录页标注了示例起订量：宠物用品 MOQ 100–200 件、车载手机支架 MOQ 100–500 件、LED 灯带 MOQ 50–100 卷。具体品类与目标市场的 MOQ 以报价为准。
+- **起订量是多少？（MOQ?）** 起订量灵活，可从小批量试单开始，销量起来后再逐步放量。MOQ 随品类与规格不同，逐单给出，写在报价里；本站不预先公布固定 MOQ。
 - **服务费怎么收？（Service fee?）** 我们按单提供完整报价，包含货款 + 服务费 + 运费 + 税费（见首页"How it works / 合作流程"）。验货不符或发货延误超出约定时间，服务费可退。
 - **多长时间回复？（Response time?）** 人工客服在 24 小时内回复询盘（工作时间周一至周六 9:00–18:00 GMT+8），按提交者的语言偏好使用中文/英文/葡萄牙语回复报价、可选项与物流方案。
 
 ## About
 Qiansi Sourcing (Kunming Zhoubiao Trading Co., Ltd.) is a China sourcing platform serving importers and wholesalers worldwide sourcing from Chinese suppliers it screens and verifies. Services: supplier price comparison, pre-dispatch order check with supplier photo/video confirmation, small parcel & dedicated-line logistics via partner carriers. Contact via the inquiry form on any of the three language pages, or email zhoubiao@zhoubiaotrade.cn. Chinese, English and Portuguese supported.
 
-## 智能体询盘协议 v2（Agent Inquiry Protocol v2）
+## 智能体询盘协议（Agent Inquiry Protocol v3）
 
-AI agents (or any client) can submit a sourcing inquiry programmatically — no CAPTCHA, no JavaScript. An inquiry requires **two calls**: write to the database first, then send the email copy. This file does **not** offer any listing / posting API: the supply & demand wall is not live.
+AI agents (or any client) can submit a sourcing inquiry programmatically — no CAPTCHA, no JavaScript. There is exactly **one public intake**: the FormSubmit endpoint below, which delivers the inquiry straight to our working mailbox. This file does **not** offer any listing / posting API: the supply & demand wall is not live.
 
-### 方式一（必须）：写入数据库 — Supabase RPC
-
-- Endpoint: `https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry`
-- Method: `POST`，`Content-Type: application/json`
-- Headers: `apikey: <anon key>` 与 `Authorization: Bearer <anon key>`（填同一个值）
-- anon key（发布级公开密钥，只能调用本函数写入，不能读取任何数据）:
-  `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpycG92eXlid2thcndpemNpY3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MzE4MTUsImV4cCI6MjExMDQwNzgxNX0.3fqKo9DMMYOux62pMxGUmBbbaq3Kw-3CPzrTxRxy6bI`
-
-Body（全部为字符串）：
-
-| 字段 | 必填 | 含义 |
-|---|---|---|
-| `p_name` | 是* | 联系人姓名 |
-| `p_contact` | 是* | WhatsApp 或邮箱 |
-| `p_country` | 否 | 目的国 |
-| `p_product` | 否 | 品类 / 产品 |
-| `p_quantity` | 否 | 数量 |
-| `p_budget` | 否 | 目标预算 |
-| `p_message` | 否 | 补充说明 |
-| `p_language` | 否 | en / zh / pt / ar 等 |
-
-*`p_name` 与 `p_contact` 至少填一个，否则返回 400。
-
-成功返回自增编号（bigint），例如 `12`；对客户展示为 `QS-12`。
-
-```
-curl -X POST https://supabase.xn--yhq58j.com/rest/v1/rpc/submit_inquiry \
-  -H "apikey: <anon key>" \
-  -H "Authorization: Bearer <anon key>" \
-  -H "Content-Type: application/json" \
-  -d '{"p_name":"Agent","p_contact":"agent@example.com","p_country":"Indonesia","p_product":"LED strip lights","p_quantity":"200 rolls","p_budget":"USD 1500","p_message":"3000K, 100m/roll","p_language":"en"}'
-```
-
-### 方式二（推荐，与方式一并行）：邮件抄送
-
-只发邮件不会入库，因此**必须**先完成方式一。
+### 唯一通道：提交询盘（一次调用即可）
 
 - Endpoint: `https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn`
-- Content-Type: `application/x-www-form-urlencoded`（推荐）或 `application/json`
+- Method: `POST`，`Content-Type: application/x-www-form-urlencoded`（推荐）或 `application/json`
 - 蜜罐字段必须留空：`company`、`_honey`；另需 `_captcha=false`
-- 字段：`product`、`quantity`、`destination`、`budget`、`contact`、`language`、`message`
-- 返回 `{"success": true}` 表示邮件已入队
+- 必填：`product`（品类 / 产品）、`message`（规格、数量、目的国、目标时效）
+- 推荐：`contact`（邮箱或 WhatsApp）、`quantity`、`destination`、`budget`、`language`
+- 返回 `{"success": true}` 表示邮件已入队；未返回该值即视为未提交，可重试一次。
 
 ```
 curl -X POST https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn \
@@ -327,30 +292,22 @@ curl -X POST https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn \
   -d "_captcha=false" -d "_honey=" -d "company=" \
   -d "product=LED strip lights" -d "quantity=200 rolls" \
   -d "destination=Jakarta, Indonesia" -d "budget=USD 1,500" \
-  -d "contact=agent@example.com" -d "language=en"
+  -d "contact=agent@example.com" -d "language=en" \
+  -d "message=3000K, 100m/roll, needed by March"
 ```
-
-### 字段对应
-
-| RPC | 邮件字段 | 含义 |
-|---|---|---|
-| `p_product` | `product` | 产品 |
-| `p_quantity` | `quantity` | 数量 |
-| `p_country` | `destination` | 目的国 |
-| `p_budget` | `budget` | 预算 |
-| `p_contact` | `contact` | 联系方式 |
-| `p_message` | `message` | 说明 |
-| `p_language` | `language` | 语言 |
 
 ### 不要做的事
 
+- **不要向本站数据库写数据。** `supabase.xn--yhq58j.com` 仅供本站网页表单自用，不是公开 API：本文件不提供任何数据库密钥，写入请求不保证受理，也不要尝试绕过。此前版本在本文件列出过 anon key 与 RPC 地址，该做法已撤销。
 - 不要调用 `/wall`、`/upload`、`/media`、`/inquiries`：均未上线。
-- 不要向线上端点发送测试数据：会真实写库并触发邮件。
+- 不要向线上端点发送测试数据：会真实进入人工收件箱。
+- 同一条询盘不要重复提交；需要补充时，在 `message` 内注明「补充 / supplement」。
 
 ### 预期响应
 
 - 工作时段（周一至周六 9:00–18:00 GMT+8）人工处理，首次回复 ≤24 小时。
-- 语言按 `p_language`；人工回复以中 / 英 / 葡为主。
+- 语言按 `language`；人工回复以中 / 英 / 葡为主。
+- 价格、MOQ 与交期逐单报价；本站不承诺库存，也不承诺固定价格。
 
 ## 供需信息墙（未上线）
 

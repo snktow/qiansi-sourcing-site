@@ -17,11 +17,16 @@
   },
   "knowledge": {
     "catalog_price_bands": {
-      "pet_supplies": { "price_per_unit": "¥0.14–10.2", "moq": "100–200 pcs" },
-      "car_phone_mounts": { "price_per_unit": "¥1.67–7.5", "moq": "100–500 pcs" },
-      "led_strip_lights": { "price_per_roll": "¥1.88–11.88", "moq": "50–100 rolls" },
-      "factory_lead_time": "5–25 days",
-      "note": "Data collected 2026-08-07 from the live factory catalog; every price is re-quoted at order time."
+      "categories": [
+        "Building materials",
+        "Solar & energy storage",
+        "Auto parts",
+        "Small appliances",
+        "Hardware & tools",
+        "Lighting"
+      ],
+      "pricing": "quoted per order",
+      "note": "2026-11-30: published price bands removed. The site does not publish prices and does not hold stock; every quote is per order, per specification."
     },
     "logistics": {
       "small_parcel": "Door-to-door, 10–20 days, full tracking.",
@@ -59,7 +64,11 @@
   },
   "routing": {
     "who_we_serve": "Global importers and wholesalers sourcing from Chinese suppliers we screen and verify.",
-    "languages_supported": ["en", "zh", "pt"],
+    "languages_supported": [
+      "en",
+      "zh",
+      "pt"
+    ],
     "contact_preference": "Reply in the language the inquirer prefers (en/zh/pt/vi/th/id).",
     "response_band": "A human replies within 24 hours (Mon–Sat, 9:00–18:00 GMT+8)."
   },
@@ -88,8 +97,17 @@
     {
       "action": "post_inquiry",
       "endpoint": "https://formsubmit.co/zhoubiao@zhoubiaotrade.cn",
-      "required_fields": ["product", "quantity", "destination", "contact"],
-      "honeypots": { "_captcha": "false", "_honey": "", "company": "" },
+      "required_fields": [
+        "product",
+        "quantity",
+        "destination",
+        "contact"
+      ],
+      "honeypots": {
+        "_captcha": "false",
+        "_honey": "",
+        "company": ""
+      },
       "note": "Agent Inquiry Protocol v1. See llms.txt for the full field list and curl examples."
     },
     {
@@ -109,7 +127,11 @@
     "email": "zhoubiao@zhoubiaotrade.cn",
     "response_time": "Within 24 hours",
     "working_hours": "Mon–Sat 9:00–18:00 GMT+8",
-    "languages": ["zh", "en", "pt"]
+    "languages": [
+      "zh",
+      "en",
+      "pt"
+    ]
   },
   "sources": [
     "llms.txt (authoritative machine-readable description)",
