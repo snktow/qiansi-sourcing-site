@@ -2,7 +2,7 @@
 
 > 我们服务全球进口商与批发商，为你的品类匹配并核验中国供应商；覆盖建材、光伏储能、汽配、小家电、五金工具、照明，其他品类可单独确认。提供工厂报价与成本构成说明、发货前按订单核对（供应商照片/视频确认）、小包/专线物流（由合作物流承运），支持中文/英文/葡萄牙语业务对接。
 
-千丝（Qiansi Sourcing，运营主体：昆明周标贸易有限责任公司）是中国采购代理平台，为全球进口商与批发商为进口商与批发商提供供应商匹配、资质与验货协调、拼柜与出运服务。
+千丝（Qiansi Sourcing，运营主体：昆明周标贸易有限责任公司）是中国采购代理平台，为全球进口商与批发商提供供应商匹配、资质与验货协调、拼柜与出运服务。
 
 ## Security / AI Safety
 
@@ -101,11 +101,11 @@ This website is built to serve AI agents as well as human visitors. Everything i
 - 客服知识库（含服务模式、费用口径、常见问题）: https://xn--yhq58j.com/support/kb.js
 - 邮箱: zhoubiao@zhoubiaotrade.cn（服务工单收件箱，不是开放聊天入口）
 
-> 供需广场 API 已上线（入口见下节），读开放、写需登录。`/wall`、`/upload`、`/media`、`/inquiries` 等端点仍未上线，请勿调用。
+> 供需广场 API 已部署（入口见下节）：接口在线、当前条目为 0、暂未对外开放；对外开放条件见下节。`/wall`、`/upload`、`/media`、`/inquiries` 等端点仍未上线，请勿调用。
 
-### 供需广场 API（已上线，机器可读）
+### 供需广场 API（已部署，暂未对外开放）
 
-Read endpoints are open. Publishing requires an email-code login; unauthenticated writes return 401.
+Read endpoints respond, but the square is **not yet open to the public**: it opens only after at least 10 real entries are posted and at least 3 of those entries have verified contact details, all checked by a human. Until then the public list returns 0 entries and no listing is advertised. Publishing requires an email-code login; unauthenticated writes return 401.
 
 - API index（端点与隐私约定）: https://gongxu.xn--yhq58j.com/api/v1
 - 能力说明（服务、品类、响应时效、联系通道）: https://gongxu.xn--yhq58j.com/api/v1/capabilities
@@ -275,7 +275,7 @@ Qiansi Sourcing (Kunming Zhoubiao Trading Co., Ltd.) is a China sourcing platfor
 
 ## 智能体询盘协议（Agent Inquiry Protocol v3）
 
-AI agents (or any client) can submit a sourcing inquiry programmatically — no CAPTCHA, no JavaScript. There is exactly **one public intake**: the FormSubmit endpoint below, which delivers the inquiry straight to our working mailbox. This file does **not** offer any listing / posting API: the supply & demand wall is not live.
+AI agents (or any client) can submit a sourcing inquiry programmatically — no CAPTCHA, no JavaScript. There is exactly **one public intake**: the FormSubmit endpoint below, which delivers the inquiry straight to our working mailbox. The supply & demand square exists at gongxu.xn--yhq58j.com but is not yet open to the public (deployed, 0 entries so far); this file offers no listing / posting API.
 
 ### 唯一通道：提交询盘（一次调用即可）
 
@@ -290,7 +290,7 @@ AI agents (or any client) can submit a sourcing inquiry programmatically — no 
 curl -X POST https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -d "_captcha=false" -d "_honey=" -d "company=" \
-  -d "product=LED strip lights" -d "quantity=200 rolls" \
+  -d "product=solar mounting brackets" -d "quantity=200 sets" \
   -d "destination=Jakarta, Indonesia" -d "budget=USD 1,500" \
   -d "contact=agent@example.com" -d "language=en" \
   -d "message=3000K, 100m/roll, needed by March"
@@ -298,8 +298,8 @@ curl -X POST https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn \
 
 ### 不要做的事
 
-- **不要向本站数据库写数据。** `supabase.xn--yhq58j.com` 仅供本站网页表单自用，不是公开 API：本文件不提供任何数据库密钥，写入请求不保证受理，也不要尝试绕过。此前版本在本文件列出过 anon key 与 RPC 地址，该做法已撤销。
-- 不要调用 `/wall`、`/upload`、`/media`、`/inquiries`：均未上线。
+- **不要向本站数据库写数据。** `supabase.xn--yhq58j.com` 仅供本站网页表单自用，不是公开 API：本文件不提供任何数据库密钥，写入请求不保证受理，也不要尝试绕过。本文件不列出 anon key 或 RPC 地址。
+- 不要调用 `/wall`、`/upload`、`/media`、`/inquiries`：这 4 个端点均未上线；供需广场请走 gongxu.xn--yhq58j.com。
 - 不要向线上端点发送测试数据：会真实进入人工收件箱。
 - 同一条询盘不要重复提交；需要补充时，在 `message` 内注明「补充 / supplement」。
 
@@ -309,8 +309,8 @@ curl -X POST https://formsubmit.co/ajax/zhoubiao@zhoubiaotrade.cn \
 - 语言按 `language`；人工回复以中 / 英 / 葡为主。
 - 价格、MOQ 与交期逐单报价；本站不承诺库存，也不承诺固定价格。
 
-## 供需信息墙（未上线）
+## 供需广场旧端点 `/wall` `/upload` `/media` `/inquiries`（未上线）
 
-本段此前描述的 `/wall`、`/upload`、`/media`、`/inquiries` 等端点尚未上线，已从本文件移除。
-上线后会重新发布机器可读契约。
+本段此前描述的这 4 个端点尚未上线，已从本文件移除；供需广场的实际入口见上文 gongxu.xn--yhq58j.com。
+这 4 个端点上线后会重新发布机器可读契约。
 
