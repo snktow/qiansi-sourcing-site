@@ -30,6 +30,14 @@
       "priority": "P0"
     },
     {
+      "id": "signed-quote-acceptance",
+      "name": "Signed Quote & Acceptance",
+      "description": "Retrieve a quote with its HMAC-SHA256 signature and verify it before acting, then accept it with a logged-in account and receive a signed acceptance receipt. Payment is bank transfer only to the account printed in the signed quote; funds are never held by the platform and card data is never collected.",
+      "entrypoint": "https://gongxu.xn--yhq58j.com/api/v1/terms",
+      "status": "live",
+      "priority": "P0"
+    },
+    {
       "id": "supply-demand-matching",
       "name": "Supply-Demand Matching",
       "description": "Future: match a submitted demand (inquiry) against registered supply (supplier listings) and return ranked candidates. Declared only; not yet callable.",

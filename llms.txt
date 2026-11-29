@@ -115,8 +115,11 @@ Read endpoints are open. Publishing requires an email-code login; unauthenticate
 - 机器契约（完整字段与规则）: https://gongxu.xn--yhq58j.com/agent.json
 - 发布: `POST https://gongxu.xn--yhq58j.com/post`，需 `Authorization: Bearer <Supabase access token>`（邮箱验证码登录后取得）
 - 私密报价/留言: `POST https://gongxu.xn--yhq58j.com/offer`，只有该条信息的发布者能读到
+- 报价与接受条款（带版本号）: https://gongxu.xn--yhq58j.com/api/v1/terms
+- 签名报价单（凭链接里的 `k` 读取并验签）: https://gongxu.xn--yhq58j.com/api/v1/quotes/{id}?k=...
+- 接受报价（需登录，返回带签名的回执）: `POST https://gongxu.xn--yhq58j.com/api/v1/quotes/{id}/accept`
 
-> 任何公开端点都不会返回：联系方式、登录邮箱、user_id、他人的留言与报价。
+> 任何公开端点都不会返回：联系方式、登录邮箱、user_id、他人的留言与报价。付款只认签名报价单里印的银行账户；我们不托管资金、不处理卡号，也不会通过 API 要求改收款账户。
 
 ## 市场指南 Market Import Guides
 - 进口到越南（英文 / English）: https://xn--yhq58j.com/guide/import-to-vietnam.html
