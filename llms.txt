@@ -109,6 +109,7 @@ Read endpoints respond, but the square is **not yet open to the public**: it ope
 
 - API index（端点与隐私约定）: https://gongxu.xn--yhq58j.com/api/v1
 - 能力说明（服务、品类、响应时效、联系通道）: https://gongxu.xn--yhq58j.com/api/v1/capabilities
+- OpenAPI 3.0 描述（可直接导入智能体工具）: https://gongxu.xn--yhq58j.com/openapi.json
 - 公开需求列表: https://gongxu.xn--yhq58j.com/api/v1/needs （过滤：`type` / `category` / `dest` / `urgency` / `from` / `limit` / `page`）
 - 单条详情: https://gongxu.xn--yhq58j.com/api/v1/needs/{id}
 - 机器契约（完整字段与规则）: https://gongxu.xn--yhq58j.com/agent.json
