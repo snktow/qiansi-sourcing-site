@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>千丝采购 · 原型预览 / Qiansi Sourcing · Preview</title>
+<style>
+:root{
+  --ink:#101820; --ink-2:#3d4a56; --ink-3:#6b7884;
+  --paper:#f8f6f2; --card:#fff; --line:#e2ddd5;
+  --accent:#a8411c; --accent-soft:#f3e7e0; --ok:#1f6b4a;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Noto Naskh Arabic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+.badge{
+  position:fixed;top:12px;inset-inline-end:12px;z-index:20;
+  background:var(--ink);color:#fff;font-size:12px;letter-spacing:.04em;
+  padding:6px 12px;border-radius:999px;opacity:.88
+}
+/* top bar */
+header{border-bottom:1px solid var(--line);background:rgba(248,246,242,.92);backdrop-filter:blur(6px);position:sticky;top:0;z-index:10}
+.bar{display:flex;align-items:center;gap:16px;height:62px}
+.brand{font-weight:700;font-size:17px;letter-spacing:.01em}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+nav{margin-inline-start:auto;display:flex;gap:18px;font-size:14px}
+nav a{color:var(--ink-2);text-decoration:none}
+nav a:hover{color:var(--accent)}
+.lang{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px;background:#fff}
+.lang button{
+  border:0;background:transparent;font-size:12px;padding:4px 9px;border-radius:999px;
+  cursor:pointer;color:var(--ink-2);font-family:inherit
+}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+/* hero */
+.hero{padding:56px 0 34px}
+.hero h1{
+  font-size:clamp(26px,4.4vw,44px);line-height:1.25;margin:0 0 14px;letter-spacing:-.01em;max-width:20em
+}
+.hero p.lead{font-size:clamp(15px,1.9vw,18px);color:var(--ink-2);margin:0 0 26px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-block;border:1px solid var(--ink);background:var(--ink);color:#fff;
+  padding:12px 20px;border-radius:10px;font-size:15px;text-decoration:none;cursor:pointer;font-family:inherit
+}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.88}
+/* four answers */
+.answers{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 0 46px
+}
+.answers div{background:var(--card);padding:18px 16px}
+.answers dt{font-size:12px;color:var(--ink-3);margin:0 0 6px;letter-spacing:.03em}
+.answers dd{margin:0;font-size:14px;line-height:1.55}
+/* search */
+.search{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;margin:0 0 10px
+}
+.search label{display:block;font-size:13px;color:var(--ink-3);margin:0 0 8px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap}
+.search input[type=text]{
+  flex:1 1 240px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  font:inherit;background:#fdfcfa
+}
+.search input[type=text]:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.hint{font-size:13px;color:var(--ink-3);margin:10px 0 0}
+.hint strong{color:var(--accent)}
+/* section titles */
+.sec{padding:34px 0}
+.sec h2{font-size:clamp(19px,2.4vw,24px);margin:0 0 6px}
+.sec .sub{font-size:14px;color:var(--ink-3);margin:0 0 20px}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:14px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  display:flex;flex-direction:column;gap:12px
+}
+.card h3{margin:0;font-size:16px}
+.card .cap{font-size:13px;color:var(--ink-2);line-height:1.55;margin:0}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px;margin:0}
+.spec dt{color:var(--ink-3)}
+.spec dd{margin:0}
+.card .dated{font-size:11px;color:var(--ink-3);margin:auto 0 0;padding-top:6px;border-top:1px dashed var(--line)}
+.card.miss{border-style:dashed;background:#fdfbf8}
+.card.miss p{margin:0;font-size:13px;color:var(--ink-2)}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.flow div{background:var(--card);padding:16px}
+.flow b{display:block;font-size:13px;margin:0 0 4px}
+.flow span{font-size:12px;color:var(--ink-3)}
+/* form */
+form.demand{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--ink-3)}
+.field input,.field select,.field textarea{
+  padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fdfcfa;width:100%
+}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.receipt{
+  margin:16px 0 0;padding:14px 16px;border-radius:10px;background:#eef6f1;border:1px solid #cfe4d8;
+  font-size:14px;color:#17553c;display:none
+}
+.receipt b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{font-size:12px;color:var(--ink-3);margin:12px 0 0}
+/* wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.post .tags{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.supply{background:#e8f0ea;color:var(--ok)}
+.tag.demo{background:#f0eee9;color:var(--ink-3)}
+.post h4{margin:0 0 6px;font-size:15px}
+.post p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.6}
+.post dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;margin:10px 0 0;color:var(--ink-2)}
+.post dt{color:var(--ink-3)}
+.post dd{margin:0}
+.wall-note{font-size:12px;color:var(--ink-3);margin:12px 0 0}
+.divider{height:1px;background:var(--line);margin:34px 0}
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.trust div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.trust b{display:block;font-size:14px;margin:0 0 4px}
+.trust span{font-size:13px;color:var(--ink-2)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 44px;font-size:12px;color:var(--ink-3)}
+@media (max-width:820px){
+  .answers{grid-template-columns:1fr 1fr}
+  .bar{height:auto;flex-wrap:wrap;padding:10px 0;row-gap:6px}
+  .lang{margin-inline-start:auto}
+  nav{order:3;width:100%;margin-inline-start:0;gap:16px;font-size:13px;
+      overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;padding-bottom:2px}
+  .badge{top:auto;bottom:12px}
+}
+@media (max-width:560px){
+  .hero{padding:34px 0 24px}
+  .answers{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .badge{top:auto;bottom:12px}
+}
+  /* Beta banner */
+  .beta-bar{background:#FFF6E5;color:#7A4A08;border-bottom:1px solid #F2DFBF;text-align:center;font-size:.82rem;line-height:1.45;padding:7px 14px}
+  .beta-bar b{color:#6B3D04}
+  .beta-bar .en{display:block;font-size:.76rem;color:#96703A;margin-top:2px}
+  @media(min-width:760px){.beta-bar .en{display:inline;margin-left:8px}}
+</style>
+</head>
+<body>
+
+<div class="beta-bar">
+  <b>Beta 路 trial operation</b> 鈥?the platform is still being built; features and listings are being improved, and no formal transactions are being accepted yet.
+  <span class="en">鍐呮祴璇曡繍钀ヤ腑 路 骞冲彴浠嶅湪寤鸿锛屾殏涓嶆壙鎺ユ寮忎氦鏄?/span>
+</div>
+<div class="badge" id="badge">预览版 · Preview</div>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">千丝采购<small>QIANSI SOURCING</small></div>
+    <nav>
+      <a href="#find" data-i18n="nav_find"></a>
+      <a href="#flow" data-i18n="nav_flow"></a>
+      <a href="#ask" data-i18n="nav_ask"></a>
+      <a href="#wall" data-i18n="nav_wall"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">العربية</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1 data-i18n="h1"></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <div class="cta">
+      <a class="btn" href="#ask" data-i18n="cta_ask"></a>
+      <a class="btn ghost" href="#find" data-i18n="cta_find"></a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <dl class="answers">
+      <div><dt data-i18n="a1t"></dt><dd data-i18n="a1d"></dd></div>
+      <div><dt data-i18n="a2t"></dt><dd data-i18n="a2d"></dd></div>
+      <div><dt data-i18n="a3t"></dt><dd data-i18n="a3d"></dd></div>
+      <div><dt data-i18n="a4t"></dt><dd data-i18n="a4d"></dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="find">
+    <div class="search">
+      <label for="q" data-i18n="search_label"></label>
+      <div class="search-row">
+        <input id="q" type="text" autocomplete="off" data-i18n-ph="search_ph">
+        <button class="btn" type="button" id="qbtn" data-i18n="search_btn"></button>
+      </div>
+      <p class="hint" id="qhint" data-i18n="search_hint"></p>
+    </div>
+  </section>
+
+  <section class="wrap sec">
+    <h2 data-i18n="cards_title"></h2>
+    <p class="sub" data-i18n="cards_sub"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="wrap sec" id="flow">
+    <h2 data-i18n="flow_title"></h2>
+    <p class="sub" data-i18n="flow_sub"></p>
+    <div class="flow" id="flowgrid"></div>
+  </section>
+
+  <section class="wrap sec" id="ask">
+    <h2 data-i18n="form_title"></h2>
+    <p class="sub" data-i18n="form_sub"></p>
+    <form class="demand" id="demand" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="f_cat" data-i18n="f_cat"></label>
+          <select id="f_cat" required></select>
+        </div>
+        <div class="field">
+          <label for="f_dir" data-i18n="f_dir"></label>
+          <select id="f_dir">
+            <option value="in" data-i18n="dir_in"></option>
+            <option value="out" data-i18n="dir_out"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f_qty" data-i18n="f_qty"></label>
+          <input id="f_qty" type="text" data-i18n-ph="f_qty_ph" required>
+        </div>
+        <div class="field">
+          <label for="f_spec" data-i18n="f_spec"></label>
+          <input id="f_spec" type="text" data-i18n-ph="f_spec_ph">
+        </div>
+        <div class="field">
+          <label for="f_dest" data-i18n="f_dest"></label>
+          <input id="f_dest" type="text" data-i18n-ph="f_dest_ph" required>
+        </div>
+        <div class="field">
+          <label for="f_cert" data-i18n="f_cert"></label>
+          <input id="f_cert" type="text" data-i18n-ph="f_cert_ph">
+        </div>
+        <div class="field">
+          <label for="f_target" data-i18n="f_target"></label>
+          <input id="f_target" type="text" data-i18n-ph="f_target_ph">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="f_contact" data-i18n="f_contact"></label>
+          <input id="f_contact" type="text" data-i18n-ph="f_contact_ph" required>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="f_note" data-i18n="f_note"></label>
+          <textarea id="f_note" data-i18n-ph="f_note_ph"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn" type="submit" data-i18n="submit"></button>
+      </div>
+      <p class="note" data-i18n="form_note"></p>
+      <div class="receipt" id="receipt" role="status"></div>
+    </form>
+  </section>
+
+  <section class="wrap sec" id="wall">
+    <h2 data-i18n="wall_title"></h2>
+    <p class="sub" data-i18n="wall_sub"></p>
+    <div class="wall">
+      <article class="post">
+        <div class="tags">
+          <span class="tag" data-i18n="badge_demand"></span>
+          <span class="tag demo" data-i18n="badge_demo"></span>
+        </div>
+        <h4 data-i18n="w1_title"></h4>
+        <p data-i18n="w1_body"></p>
+        <dl>
+          <dt data-i18n="w_country"></dt><dd data-i18n="w1_country"></dd>
+          <dt data-i18n="w_qty"></dt><dd data-i18n="w1_qty"></dd>
+          <dt data-i18n="w_when"></dt><dd data-i18n="w1_when"></dd>
+        </dl>
+      </article>
+      <article class="post">
+        <div class="tags">
+          <span class="tag supply" data-i18n="badge_supply"></span>
+          <span class="tag demo" data-i18n="badge_demo"></span>
+        </div>
+        <h4 data-i18n="w2_title"></h4>
+        <p data-i18n="w2_body"></p>
+        <dl>
+          <dt data-i18n="w_band"></dt><dd data-i18n="w2_band"></dd>
+          <dt data-i18n="w_moq"></dt><dd data-i18n="w2_moq"></dd>
+          <dt data-i18n="w_lead"></dt><dd data-i18n="w2_lead"></dd>
+        </dl>
+      </article>
+    </div>
+    <p class="wall-note" data-i18n="wall_note"></p>
+
+    <div class="divider"></div>
+
+    <h2 data-i18n="supply_title"></h2>
+    <p class="sub" data-i18n="supply_sub"></p>
+    <form class="demand" id="supply" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="s_factory" data-i18n="s_factory"></label>
+          <input id="s_factory" type="text" data-i18n-ph="s_factory_ph">
+        </div>
+        <div class="field">
+          <label for="s_band" data-i18n="s_band"></label>
+          <input id="s_band" type="text" data-i18n-ph="s_band_ph">
+        </div>
+        <div class="field">
+          <label for="s_cat" data-i18n="s_cat"></label>
+          <input id="s_cat" type="text" data-i18n-ph="s_cat_ph" required>
+        </div>
+        <div class="field">
+          <label for="s_moq" data-i18n="s_moq"></label>
+          <input id="s_moq" type="text" data-i18n-ph="s_moq_ph">
+        </div>
+        <div class="field">
+          <label for="s_lead" data-i18n="s_lead"></label>
+          <input id="s_lead" type="text" data-i18n-ph="s_lead_ph">
+        </div>
+        <div class="field">
+          <label for="s_cert" data-i18n="s_cert"></label>
+          <input id="s_cert" type="text" data-i18n-ph="s_cert_ph">
+        </div>
+        <div class="field">
+          <label for="s_contact" data-i18n="s_contact"></label>
+          <input id="s_contact" type="text" data-i18n-ph="s_contact_ph" required>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="s_products" data-i18n="s_products"></label>
+          <textarea id="s_products" data-i18n-ph="s_products_ph"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn" type="submit" data-i18n="s_submit"></button>
+      </div>
+      <p class="note" data-i18n="s_note"></p>
+      <div class="receipt" id="s_receipt" role="status"></div>
+    </form>
+  </section>
+
+  <section class="wrap sec">
+    <div class="trust">
+      <div><b data-i18n="t1t"></b><span data-i18n="t1d"></span></div>
+      <div><b data-i18n="t2t"></b><span data-i18n="t2d"></span></div>
+      <div><b data-i18n="t3t"></b><span data-i18n="t3d"></span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div data-i18n="foot1"></div>
+    <div style="margin-top:6px" data-i18n="foot2"></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var I18N = {
+    zh: {
+      nav_find:"找品类", nav_flow:"怎么运作", nav_ask:"发需求",
+      h1:"把中国工厂的货，变成你货架上的货。",
+      lead:"我们不卖货。我们替你把这单做成：找厂、比价、打样、验货、拼柜、清关。你只需要说清楚要什么。",
+      cta_ask:"发布采购需求", cta_find:"看我们能做什么",
+      a1t:"能做什么", a1d:"找厂、比价、打样、验货、拼柜、清关协调。",
+      a2t:"怎么收费", a2d:"只向买家收服务费，卖家分文不收。金额在对话中给出。",
+      a3t:"多快回复", a3d:"提交后立即回执；工作时段 4 小时内首次响应。",
+      a4t:"做过什么", a4d:"首批 3 类已用 1688 实采价核验，价格带见下。",
+      search_label:"我在找：", search_ph:"例如：不锈钢猫碗、LED 灯带、车载支架",
+      search_btn:"查找",
+      search_hint:"收录的品类可直接看价格带；没收录的，我们帮你找。",
+      cards_title:"已核验的起步品类", cards_sub:"价格为 1688 实采参考区间，不是报价。",
+      price:"参考价", moq:"起订量", lead:"交期", cert:"常见认证",
+      dated:"价格采集日：2026-08-07",
+      miss_t:"没找到你的品类？", miss_d:"中国任何品类都能找。提交需求，我们按你的规格去找厂。",
+      miss_b:"提交需求",
+      flow_title:"一单是怎么走完的", flow_sub:"每一步都有交付物，不靠口头承诺。",
+      f1:"找厂", f1d:"按品类与规格筛 3 家候选",
+      f2:"比价", f2d:"出厂价、MOQ、交期三项并列",
+      f3:"打样", f3d:"样品与检测报告先到你手上",
+      f4:"验货", f4d:"发货前照片/视频确认",
+      f5:"拼柜", f5d:"小包或整柜，按你的量选",
+      f6:"清关", f6d:"单据齐全，税费提前算清",
+      form_title:"发布采购需求", form_sub:"填完立即拿到需求编号，不用等邮件。",
+      f_cat:"品类", f_qty:"数量", f_qty_ph:"例如：500 件",
+      f_spec:"规格 / 型号", f_spec_ph:"材质、尺寸、颜色、包装要求",
+      f_dest:"目的国家 / 城市", f_dest_ph:"例如：沙特 利雅得",
+      f_cert:"需要的认证", f_cert_ph:"例如：SASO / CE / ANATEL",
+      f_target:"目标价（可选）", f_target_ph:"例如：USD 2.5 / 件",
+      f_contact:"联系方式", f_contact_ph:"WhatsApp 或邮箱",
+      f_note:"补充说明", f_note_ph:"用途、渠道、到货时间要求……",
+      submit:"提交需求",
+      form_note:"预览版：此表单不会发送。正式版提交后会写入数据库并生成 QS 编号。",
+      receipt:"已生成需求编号 <b>{id}</b>。正式版会同时写入数据库，并按你的语言开始接待。",
+      t1t:"货款不经我们账户", t1d:"走第三方担保，按验货、发货、到港分阶段释放。",
+      t2t:"不公开厂家联系方式", t2d:"我们卖的是把单做成，不是卖一个电话。",
+      t3t:"首单可谈", t3d:"第一次合作，服务费可谈；验货不符或延误可退。",
+      foot1:"昆明周标贸易有限责任公司 · 千丝采购 Qiansi Sourcing",
+      foot2:"原型预览页，未对外发布，未收录搜索引擎。",
+      opt_other:"其他（未收录，请帮我们找）",
+      hit:"匹配到 {n} 个已核验品类，见下方卡片。",
+      miss:"未收录「{q}」。可以直接提交需求，我们按你的规格去找厂。",
+      req:"请填写品类、数量、目的国家和联系方式。",
+      nav_wall:"供需墙",
+      f_dir:"采购方向", dir_in:"海外买家 → 中国供应商", dir_out:"中国买家 → 海外供应商",
+      wall_title:"供需墙（示例）", wall_sub:"真实条目通过身份核验与内容审核后才公开，联系方式一律隐藏。",
+      badge_demand:"求购", badge_supply:"供应", badge_demo:"示例",
+      w1_title:"求购：不锈钢宠物碗 500 件", w1_body:"找能做食品接触级不锈钢的工厂，需提供检测报告。",
+      w_country:"目的国", w_qty:"数量", w_when:"期望到货",
+      w1_country:"马来西亚 吉隆坡", w1_qty:"500 件", w1_when:"45 天内",
+      w2_title:"供应：LED 灯带（防水 / 可编程）", w2_body:"中山工厂，可做 CE 与 SASO，支持定制长度与插头。",
+      w_band:"产业带", w_moq:"起订量", w_lead:"交期",
+      w2_band:"广东 中山古镇", w2_moq:"50 件", w2_lead:"5–18 天",
+      wall_note:"以上为示例条目，仅展示版式，不代表真实需求或供应。",
+      supply_title:"我能供（工厂建档）", supply_sub:"不用注册、不用上架。填完这张表，我们替你建档，遇到匹配的买家再联系你。",
+      s_factory:"工厂名称（内部使用，不公开）", s_factory_ph:"例如：中山市某某照明有限公司",
+      s_band:"产业带 / 所在地", s_band_ph:"例如：广东 中山古镇",
+      s_cat:"主要品类", s_cat_ph:"例如：LED 灯带",
+      s_moq:"起订量", s_moq_ph:"例如：50 件 / 100 米",
+      s_lead:"正常交期", s_lead_ph:"例如：7–15 天",
+      s_cert:"已有认证", s_cert_ph:"例如：CE、RoHS；或填「暂无」",
+      s_contact:"联系人 / 微信", s_contact_ph:"例如：张经理 138xxxxxxxx",
+      s_products:"主要产品与优势", s_products_ph:"做哪几款、产能多少、能否定制、做过哪些出口市场",
+      s_submit:"提交建档",
+      s_note:"预览版：此表单不会发送。正式版进入待审核队列，厂名与联系方式不会公开。",
+      s_receipt:"已生成建档编号 <b>{id}</b>。正式版进入审核队列，通过后仅展示脱敏信息。",
+      s_req:"请填写主要品类和联系方式。"
+    },
+    en: {
+      nav_find:"Categories", nav_flow:"How it works", nav_ask:"Send a request",
+      h1:"From a Chinese factory to your shelf.",
+      lead:"We don't sell goods. We get your order done: sourcing, price comparison, sampling, inspection, consolidation, customs. Just tell us what you need.",
+      cta_ask:"Post a sourcing request", cta_find:"See what we do",
+      a1t:"What we do", a1d:"Sourcing, price comparison, sampling, inspection, consolidation, customs coordination.",
+      a2t:"How we charge", a2d:"Buyer-side service fee only. Suppliers pay nothing. Quoted in conversation.",
+      a3t:"How fast", a3d:"Instant receipt; first response within 4 working hours.",
+      a4t:"Track record", a4d:"First 3 categories verified with real 1688 prices below.",
+      search_label:"I am looking for:", search_ph:"e.g. stainless steel cat bowl, LED strip, car mount",
+      search_btn:"Search",
+      search_hint:"Verified categories show price bands. Not listed? We will source it for you.",
+      cards_title:"Verified starting categories", cards_sub:"Price bands from real 1688 listings, not quotes.",
+      price:"Price band", moq:"MOQ", lead:"Lead time", cert:"Common certs",
+      dated:"Prices collected: 2026-08-07",
+      miss_t:"Category not found?", miss_d:"Anything can be sourced in China. Send your spec and we will find factories.",
+      miss_b:"Send a request",
+      flow_title:"How an order gets done", flow_sub:"Every step has a deliverable, not a promise.",
+      f1:"Source", f1d:"Shortlist 3 factories by spec",
+      f2:"Compare", f2d:"Ex-works price, MOQ, lead time side by side",
+      f3:"Sample", f3d:"Sample and test report reach you first",
+      f4:"Inspect", f4d:"Photo and video before shipment",
+      f5:"Consolidate", f5d:"Parcel or full container, your call",
+      f6:"Clear", f6d:"Documents complete, duties calculated upfront",
+      form_title:"Post a sourcing request", form_sub:"Get a reference number instantly. No waiting for an email.",
+      f_cat:"Category", f_qty:"Quantity", f_qty_ph:"e.g. 500 pcs",
+      f_spec:"Spec / model", f_spec_ph:"material, size, colour, packaging",
+      f_dest:"Destination", f_dest_ph:"e.g. Riyadh, Saudi Arabia",
+      f_cert:"Required certificates", f_cert_ph:"e.g. SASO / CE / ANATEL",
+      f_target:"Target price (optional)", f_target_ph:"e.g. USD 2.5 / pc",
+      f_contact:"Contact", f_contact_ph:"WhatsApp or email",
+      f_note:"Notes", f_note_ph:"use case, channel, delivery deadline…",
+      submit:"Send request",
+      form_note:"Preview build: this form sends nothing. The live version writes to the database and issues a QS number.",
+      receipt:"Request <b>{id}</b> created. The live version also stores it and starts replying in your language.",
+      t1t:"Payment never touches us", t1d:"Third-party escrow releases by inspection, shipment, arrival.",
+      t2t:"We never reveal factories", t2d:"We are paid to finish the order, not to hand out a phone number.",
+      t3t:"First order negotiable", t3d:"Service fee can be discussed on the first deal; refundable if inspection fails or shipment is delayed.",
+      foot1:"Kunming Zhoubiao Trading Co., Ltd. · Qiansi Sourcing",
+      foot2:"Prototype preview. Not published, not indexed.",
+      opt_other:"Other (not listed — please source for me)",
+      hit:"{n} verified categories matched. See cards below.",
+      miss:"\"{q}\" is not listed. Send a request and we will source it.",
+      req:"Please fill in category, quantity, destination and contact.",
+      nav_wall:"Board",
+      f_dir:"Direction", dir_in:"Overseas buyer → Chinese supplier", dir_out:"Chinese buyer → overseas supplier",
+      wall_title:"Supply & demand board (sample)", wall_sub:"Real entries go public only after identity and content review. Contact details are always hidden.",
+      badge_demand:"Wanted", badge_supply:"Available", badge_demo:"Sample",
+      w1_title:"Wanted: 500 stainless steel pet bowls", w1_body:"Looking for a factory able to do food-contact grade steel with test reports.",
+      w_country:"Destination", w_qty:"Quantity", w_when:"Needed by",
+      w1_country:"Kuala Lumpur, Malaysia", w1_qty:"500 pcs", w1_when:"within 45 days",
+      w2_title:"Available: LED strip (waterproof / programmable)", w2_body:"Zhongshan factory, CE and SASO available, custom length and plug.",
+      w_band:"Industrial cluster", w_moq:"MOQ", w_lead:"Lead time",
+      w2_band:"Guzhen, Zhongshan, Guangdong", w2_moq:"50 pcs", w2_lead:"5–18 days",
+      wall_note:"These are sample entries showing layout only, not real demand or supply.",
+      supply_title:"I can supply (factory profile)", supply_sub:"No sign-up, no product listing. Fill this in and we keep the profile; we contact you when a matching buyer appears.",
+      s_factory:"Factory name (internal, never public)", s_factory_ph:"e.g. Zhongshan XX Lighting Co., Ltd.",
+      s_band:"Cluster / location", s_band_ph:"e.g. Guzhen, Zhongshan, Guangdong",
+      s_cat:"Main category", s_cat_ph:"e.g. LED strip lights",
+      s_moq:"MOQ", s_moq_ph:"e.g. 50 pcs / 100 m",
+      s_lead:"Normal lead time", s_lead_ph:"e.g. 7–15 days",
+      s_cert:"Certificates held", s_cert_ph:"e.g. CE, RoHS; or “none yet”",
+      s_contact:"Contact / WeChat", s_contact_ph:"e.g. Mr. Zhang +86 138xxxxxxxx",
+      s_products:"Main products and strengths", s_products_ph:"models, capacity, customisation, export markets served",
+      s_submit:"Submit profile",
+      s_note:"Preview build: nothing is sent. The live version enters a review queue; factory name and contact stay private.",
+      s_receipt:"Profile <b>{id}</b> created. The live version queues it for review and publishes only anonymised details.",
+      s_req:"Please fill in the main category and a contact."
+    },
+    ar: {
+      nav_find:"الفئات", nav_flow:"كيف نعمل", nav_ask:"أرسل طلباً",
+      h1:"من مصنع في الصين إلى رفّ متجرك.",
+      lead:"نحن لا نبيع البضائع. نُنجز طلبك: إيجاد المصنع، مقارنة الأسعار، العيّنة، الفحص، التجميع، التخليص. فقط قل لنا ماذا تريد.",
+      cta_ask:"أرسل طلب شراء", cta_find:"ماذا نفعل",
+      a1t:"ماذا نفعل", a1d:"إيجاد مصنع، مقارنة أسعار، عيّنة، فحص قبل الشحن، تجميع، تخليص جمركي.",
+      a2t:"كيف نتقاضى", a2d:"رسوم خدمة على المشتري فقط، والمورّد لا يدفع شيئاً. تُعرض في المحادثة.",
+      a3t:"سرعة الرد", a3d:"إيصال فوري؛ وأول رد خلال ٤ ساعات عمل.",
+      a4t:"سجلنا", a4d:"٣ فئات تم التحقق منها بأسعار 1688 الفعلية أدناه.",
+      search_label:"أبحث عن:", search_ph:"مثال: وعاء قطط ستيل، شريط LED، حامل جوال",
+      search_btn:"بحث",
+      search_hint:"الفئات المتحقق منها تُظهر نطاق الأسعار. غير الموجودة؟ نبحث عنها لك.",
+      cards_title:"فئات البداية المتحقق منها", cards_sub:"نطاقات أسعار من عروض 1688 الفعلية، وليست عرض سعر.",
+      price:"نطاق السعر", moq:"أقل كمية", lead:"مدة التسليم", cert:"الشهادات الشائعة",
+      dated:"تاريخ جمع الأسعار: 2026-08-07",
+      miss_t:"لم تجد فئتك؟", miss_d:"كل شيء يُمكن توريده من الصين. أرسل المواصفات ونبحث عن المصانع.",
+      miss_b:"أرسل طلباً",
+      flow_title:"كيف يُنجز الطلب", flow_sub:"كل خطوة لها مُخرَج ملموس، لا وعود شفهية.",
+      f1:"إيجاد المصنع", f1d:"٣ مرشحين حسب المواصفات",
+      f2:"مقارنة", f2d:"سعر المصنع والكمية والمدة جنباً إلى جنب",
+      f3:"عيّنة", f3d:"العيّنة وتقرير الفحص تصلك أولاً",
+      f4:"فحص", f4d:"صور وفيديو قبل الشحن",
+      f5:"تجميع", f5d:"شحنة صغيرة أو حاوية كاملة",
+      f6:"تخليص", f6d:"مستندات كاملة ورسوم محسوبة مسبقاً",
+      form_title:"أرسل طلب شراء", form_sub:"احصل على رقم الطلب فوراً، دون انتظار بريد.",
+      f_cat:"الفئة", f_qty:"الكمية", f_qty_ph:"مثال: ٥٠٠ قطعة",
+      f_spec:"المواصفات / الموديل", f_spec_ph:"المادة، المقاس، اللون، التغليف",
+      f_dest:"بلد / مدينة الوصول", f_dest_ph:"مثال: الرياض، السعودية",
+      f_cert:"الشهادات المطلوبة", f_cert_ph:"مثال: SASO / CE / ANATEL",
+      f_target:"السعر المستهدف (اختياري)", f_target_ph:"مثال: ٢٫٥ دولار للقطعة",
+      f_contact:"وسيلة التواصل", f_contact_ph:"واتساب أو بريد إلكتروني",
+      f_note:"ملاحظات", f_note_ph:"الاستخدام، القناة، موعد الوصول…",
+      submit:"إرسال الطلب",
+      form_note:"نسخة معاينة: هذا النموذج لا يُرسل شيئاً. النسخة الرسمية تحفظ الطلب وتصدر رقم QS.",
+      receipt:"تم إنشاء الطلب <b>{id}</b>. النسخة الرسمية تحفظه وتبدأ الرد بلغتك.",
+      t1t:"المبلغ لا يمر بحسابنا", t1d:"ضمان طرف ثالث يُفرج على مراحل: الفحص، الشحن، الوصول.",
+      t2t:"لا نكشف بيانات المصانع", t2d:"نتقاضى لإنجاز الطلب، لا لتسليم رقم هاتف.",
+      t3t:"الطلب الأول قابل للتفاوض", t3d:"رسوم الخدمة قابلة للنقاش في أول صفقة؛ وتُسترد إذا لم تطابق البضائع الفحص أو تأخر الشحن.",
+      foot1:"شركة كونمينغ جووبياو للتجارة المحدودة · تشيانسي للمشتريات",
+      foot2:"صفحة معاينة أولية، غير منشورة وغير مفهرسة.",
+      opt_other:"أخرى (غير مدرجة — ابحثوا لي عنها)",
+      hit:"تمت مطابقة {n} فئة متحقق منها. انظر البطاقات.",
+      miss:"«{q}» غير مدرج. أرسل طلباً ونبحث عنه.",
+      req:"يرجى إدخال الفئة والكمية وبلد الوصول ووسيلة التواصل.",
+      nav_wall:"لوحة العرض والطلب",
+      f_dir:"اتجاه الشراء", dir_in:"مشترٍ خارجي ← مورّد صيني", dir_out:"مشترٍ صيني ← مورّد خارجي",
+      wall_title:"لوحة العرض والطلب (نموذج)", wall_sub:"لا تُنشر المشاركات الحقيقية قبل التحقق من الهوية ومراجعة المحتوى، وتبقى بيانات التواصل محجوبة دائماً.",
+      badge_demand:"مطلوب", badge_supply:"متوفر", badge_demo:"نموذج",
+      w1_title:"مطلوب: ٥٠٠ وعاء قطط ستيل", w1_body:"نبحث عن مصنع بستيل بدرجة ملامسة الغذاء مع تقارير فحص.",
+      w_country:"بلد الوصول", w_qty:"الكمية", w_when:"مطلوب قبل",
+      w1_country:"كوالالمبور، ماليزيا", w1_qty:"٥٠٠ قطعة", w1_when:"خلال ٤٥ يوماً",
+      w2_title:"متوفر: أشرطة LED (مقاومة للماء / قابلة للبرمجة)", w2_body:"مصنع في تشونغشان، شهادات CE وSASO، طول وقابس حسب الطلب.",
+      w_band:"التجمّع الصناعي", w_moq:"أقل كمية", w_lead:"مدة التسليم",
+      w2_band:"قوتشن، تشونغشان، قوانغدونغ", w2_moq:"٥٠ قطعة", w2_lead:"٥–١٨ يوماً",
+      wall_note:"هذه مدخلات نموذجية لعرض التصميم فقط، وليست طلباً أو عرضاً حقيقياً.",
+      supply_title:"أستطيع التوريد (بطاقة مصنع)", supply_sub:"دون تسجيل أو رفع منتجات. املأ النموذج ونحتفظ بالبطاقة، ونتواصل معك عند وجود مشترٍ مناسب.",
+      s_factory:"اسم المصنع (للاستخدام الداخلي فقط)", s_factory_ph:"مثال: شركة تشونغشان XX للإضاءة",
+      s_band:"الموقع / التجمّع الصناعي", s_band_ph:"مثال: قوتشن، تشونغشان",
+      s_cat:"الفئة الرئيسية", s_cat_ph:"مثال: أشرطة LED",
+      s_moq:"أقل كمية", s_moq_ph:"مثال: ٥٠ قطعة",
+      s_lead:"مدة التسليم المعتادة", s_lead_ph:"مثال: ٧–١٥ يوماً",
+      s_cert:"الشهادات المتوفرة", s_cert_ph:"مثال: CE وRoHS، أو «لا يوجد»",
+      s_contact:"جهة التواصل / وي تشات", s_contact_ph:"مثال: الأستاذ تشانغ ١٣٨xxxxxxxx",
+      s_products:"المنتجات الرئيسية والمزايا", s_products_ph:"الطرازات، الطاقة الإنتاجية، التخصيص، أسواق التصدير",
+      s_submit:"إرسال البطاقة",
+      s_note:"نسخة معاينة: لا يُرسل شيء. النسخة الرسمية تدخل قائمة المراجعة، ويبقى اسم المصنع والتواصل خاصاً.",
+      s_receipt:"تم إنشاء البطاقة <b>{id}</b>. النسخة الرسمية تراجعها وتنشر بيانات مجهولة فقط.",
+      s_req:"يرجى إدخال الفئة الرئيسية ووسيلة التواصل."
+    }
+  };
+
+  var CATS = [
+    {
+      key:"pet",
+      name:{zh:"宠物用品", en:"Pet supplies", ar:"مستلزمات الحيوانات"},
+      cap:{zh:"不锈钢碗、饮水器、喂食器。食品接触与电子合规都能核。", en:"Steel bowls, water fountains, feeders. Food-contact and electronics compliance checked.", ar:"أوعية ستيل، نوافير ماء، مغذيات. نتحقق من ملامسة الغذاء والإلكترونيات."},
+      price:"¥0.14 – 10.2", moq:"50 – 500", lead:"5 – 25",
+      cert:{zh:"食品接触 / CE", en:"Food-contact / CE", ar:"ملامسة الغذاء / CE"}
+    },
+    {
+      key:"mount",
+      name:{zh:"车载手机支架", en:"Car phone mounts", ar:"حوامل جوال للسيارة"},
+      cap:{zh:"吸盘、出风口、后视镜款。含电池的运输合规会提前核。", en:"Suction, vent and mirror types. Battery shipping rules checked upfront.", ar:"شفط، فتحة تكييف، مرآة. نتحقق من قواعد شحن البطاريات."},
+      price:"¥1.67 – 7.5", moq:"100 – 500", lead:"7 – 20",
+      cert:{zh:"CE / RoHS", en:"CE / RoHS", ar:"CE / RoHS"}
+    },
+    {
+      key:"led",
+      name:{zh:"LED 灯带", en:"LED strip lights", ar:"أشرطة LED"},
+      cap:{zh:"防水与非防水、可编程款。电压与插头按目的国配。", en:"Waterproof and non-waterproof, programmable. Voltage and plug matched to destination.", ar:"مقاوم للماء وغير مقاوم، قابلة للبرمجة. الجهد والقابس حسب البلد."},
+      price:"¥1.88 – 11.88", moq:"50 – 300", lead:"5 – 18",
+      cert:{zh:"CE / SASO / ANATEL", en:"CE / SASO / ANATEL", ar:"CE / SASO / ANATEL"}
+    }
+  ];
+
+  var FLOW = ["f1","f2","f3","f4","f5","f6"];
+  var lang = "zh";
+
+  function t(key){
+    var d = I18N[lang] || I18N.zh;
+    return d[key] != null ? d[key] : (I18N.zh[key] || key);
+  }
+
+  function applyLang(code){
+    lang = code;
+    document.documentElement.lang = code === "zh" ? "zh-CN" : code;
+    document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    document.querySelectorAll(".lang button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === code));
+    });
+    document.getElementById("qhint").textContent = t("search_hint");
+    renderCards();
+    renderFlow();
+    renderSelect();
+    var rc = document.getElementById("receipt");
+    rc.style.display = "none"; rc.textContent = "";
+    var sr = document.getElementById("s_receipt");
+    if(sr){ sr.style.display = "none"; sr.textContent = ""; }
+  }
+
+  function renderCards(){
+    var box = document.getElementById("cards");
+    box.innerHTML = "";
+    CATS.forEach(function(c){
+      var el = document.createElement("article");
+      el.className = "card";
+      el.innerHTML =
+        '<h3>' + c.name[lang] + '</h3>' +
+        '<p class="cap">' + c.cap[lang] + '</p>' +
+        '<dl class="spec">' +
+          '<dt>' + t("price") + '</dt><dd>' + c.price + '</dd>' +
+          '<dt>' + t("moq") + '</dt><dd>' + c.moq + '</dd>' +
+          '<dt>' + t("lead") + '</dt><dd>' + c.lead + ' d</dd>' +
+          '<dt>' + t("cert") + '</dt><dd>' + c.cert[lang] + '</dd>' +
+        '</dl>' +
+        '<p class="dated">' + t("dated") + '</p>';
+      box.appendChild(el);
+    });
+    var miss = document.createElement("article");
+    miss.className = "card miss";
+    miss.innerHTML =
+      '<h3>' + t("miss_t") + '</h3>' +
+      '<p>' + t("miss_d") + '</p>' +
+      '<p><a class="btn ghost" href="#ask">' + t("miss_b") + '</a></p>';
+    box.appendChild(miss);
+  }
+
+  function renderFlow(){
+    var box = document.getElementById("flowgrid");
+    box.innerHTML = "";
+    FLOW.forEach(function(k){
+      var d = document.createElement("div");
+      d.innerHTML = '<b>' + t(k) + '</b><span>' + t(k + "d") + '</span>';
+      box.appendChild(d);
+    });
+  }
+
+  function renderSelect(){
+    var sel = document.getElementById("f_cat");
+    sel.innerHTML = "";
+    CATS.forEach(function(c){
+      var o = document.createElement("option");
+      o.value = c.key; o.textContent = c.name[lang];
+      sel.appendChild(o);
+    });
+    var other = document.createElement("option");
+    other.value = "other"; other.textContent = t("opt_other");
+    sel.appendChild(other);
+  }
+
+  document.querySelectorAll(".lang button").forEach(function(b){
+    b.addEventListener("click", function(){ applyLang(b.getAttribute("data-lang")); });
+  });
+
+  document.getElementById("qbtn").addEventListener("click", function(){
+    var q = (document.getElementById("q").value || "").trim().toLowerCase();
+    var hint = document.getElementById("qhint");
+    if(!q){ hint.textContent = t("search_hint"); return; }
+    var hits = CATS.filter(function(c){
+      return (c.name.zh + c.name.en + c.name.ar + c.key).toLowerCase().indexOf(q) >= 0;
+    });
+    if(hits.length){
+      hint.textContent = t("hit").replace("{n}", hits.length);
+      document.getElementById("cards").scrollIntoView({behavior:"smooth", block:"start"});
+    } else {
+      hint.textContent = t("miss").replace("{q}", document.getElementById("q").value.trim());
+    }
+  });
+
+  document.getElementById("q").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("qbtn").click(); }
+  });
+
+  document.getElementById("demand").addEventListener("submit", function(e){
+    e.preventDefault();
+    var qty = document.getElementById("f_qty").value.trim();
+    var dest = document.getElementById("f_dest").value.trim();
+    var contact = document.getElementById("f_contact").value.trim();
+    var rec = document.getElementById("receipt");
+    if(!qty || !dest || !contact){
+      rec.style.display = "block";
+      rec.style.background = "#fdf0ec";
+      rec.style.borderColor = "#f0cfc2";
+      rec.style.color = "#8a2f12";
+      rec.textContent = t("req");
+      return;
+    }
+    var id = "QS-PREVIEW-" + Date.now().toString(36).toUpperCase().slice(-6);
+    rec.style.background = "";
+    rec.style.borderColor = "";
+    rec.style.color = "";
+    rec.style.display = "block";
+    rec.innerHTML = t("receipt").replace("{id}", id);
+  });
+
+  document.getElementById("supply").addEventListener("submit", function(e){
+    e.preventDefault();
+    var cat = document.getElementById("s_cat").value.trim();
+    var contact = document.getElementById("s_contact").value.trim();
+    var rec = document.getElementById("s_receipt");
+    if(!cat || !contact){
+      rec.style.display = "block";
+      rec.style.background = "#fdf0ec";
+      rec.style.borderColor = "#f0cfc2";
+      rec.style.color = "#8a2f12";
+      rec.textContent = t("s_req");
+      return;
+    }
+    var id = "SUP-PREVIEW-" + Date.now().toString(36).toUpperCase().slice(-6);
+    rec.style.background = "";
+    rec.style.borderColor = "";
+    rec.style.color = "";
+    rec.style.display = "block";
+    rec.innerHTML = t("s_receipt").replace("{id}", id);
+  });
+
+  applyLang("zh");
+})();
+</script>
+</body>
+</html>
