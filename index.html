@@ -86,6 +86,12 @@
 
   .tag{display:inline-block;background:#EAF4F6;color:var(--navy);font-size:.8rem;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:14px;letter-spacing:.3px}
 
+  /* Beta banner */
+  .beta-bar{background:#FFF6E5;color:#7A4A08;border-bottom:1px solid #F2DFBF;text-align:center;font-size:.82rem;line-height:1.45;padding:7px 14px}
+  .beta-bar b{color:#6B3D04}
+  .beta-bar .en{display:block;font-size:.76rem;color:#96703A;margin-top:2px}
+  @media(min-width:760px){.beta-bar .en{display:inline;margin-left:8px}}
+
   /* Header */
   header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.15)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
@@ -358,6 +364,11 @@
 <link rel="alternate" type="text/markdown" href="/llms.txt">
 </head>
 <body>
+
+<div class="beta-bar">
+  <b>Beta · trial operation</b> — the platform is still being built; features and listings are being improved, and no formal transactions are being accepted yet.
+  <span class="en">内测试运营中 · 平台仍在建设，暂不承接正式交易</span>
+</div>
 
 <header>
   <div class="wrap nav">
