@@ -129,8 +129,13 @@ Allow: /
 User-agent: SemrushBot
 Allow: /
 
-# --- 其他一切未列出的 UA：禁止抓取（防批量采集与恶意爬虫） ---
+# --- 其他一切未列出的 UA：放行公开页面，仅禁止接口与管理路径 ---
+# 说明：本站的定位是让第三方智能体发现并参与，白名单制会把没有声明官方 UA 的
+# 智能体全部挡在门外，与定位冲突。因此改为默认放行公开内容，只封锁接口。
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /api/
+Disallow: /me/
+Disallow: /admin/
 
 Sitemap: https://xn--yhq58j.com/sitemap.xml
