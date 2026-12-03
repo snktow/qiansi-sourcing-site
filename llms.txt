@@ -272,7 +272,7 @@ Read endpoints respond, but the square is **not yet open to the public**: it ope
 - **多长时间回复？（Response time?）** 人工客服在 24 小时内回复询盘（工作时间周一至周六 9:00–18:00 GMT+8），按提交者的语言偏好使用中文/英文/葡萄牙语回复报价、可选项与物流方案。
 
 ## About
-Qiansi Sourcing (Kunming Zhoubiao Trading Co., Ltd.) is a China sourcing platform serving importers and wholesalers worldwide sourcing from Chinese suppliers it screens and verifies. Services: supplier price comparison, pre-dispatch order check with supplier photo/video confirmation, small parcel & dedicated-line logistics via partner carriers. Contact via the inquiry form on any of the three language pages, or email service@xn--yhq58j.com. Chinese, English and Portuguese supported.
+Qiansi Sourcing (Kunming Zhoubiao Trading Co., Ltd.) is a China sourcing platform serving importers and wholesalers worldwide sourcing from Chinese suppliers it screens and verifies. Services: supplier price comparison, pre-dispatch order check with supplier photo/video confirmation, small parcel & dedicated-line logistics via partner carriers. Contact via the inquiry form on any language page (18 languages available), or email service@xn--yhq58j.com. Chinese, English and Portuguese supported.
 
 ## 智能体询盘协议（Agent Inquiry Protocol v3）
 
