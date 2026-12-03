@@ -1,0 +1,18 @@
+Contact: mailto:service@xn--yhq58j.com
+Contact: https://xn--yhq58j.com/#inquiry
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, zh, pt
+Canonical: https://xn--yhq58j.com/.well-known/security.txt
+Policy: https://xn--yhq58j.com/terms.html
+Hiring: https://xn--yhq58j.com/terms.html
+
+# Security reports are welcome. If you find a vulnerability on this site,
+# write to service@xn--yhq58j.com with the subject line SECURITY and include
+# the URL, what you observed, and how to reproduce it. Please do not test
+# against real inquiries, customer data, or third-party services, and give us
+# a reasonable window to fix before public disclosure.
+#
+# We do not run a paid bounty programme. We do read every report.
+#
+# This is a static site served from a CDN. There is no admin panel, no user
+# database exposed to the public, and no payment flow on this domain.
