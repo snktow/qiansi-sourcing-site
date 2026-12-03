@@ -147,7 +147,7 @@
 <body>
 
 <div class="beta-bar">
-  <b>Beta · trial operation</b> — the platform is still being built and improving. Qiansi email: <a href="mailto:service@xn--yhq58j.com">service@千丝.com</a>
+  <b>Beta · trial operation</b> — the platform is still being built and improving. Qiansi Mailbox: <a href="mailto:service@xn--yhq58j.com">service@千丝.com</a>
 </div>
 <header>
   <div class="wrap nav">
@@ -315,7 +315,7 @@
       </div>
       <div>
         <h5>Contact</h5>
-        <p>Email: <a href="mailto:zhoubiao@zhoubiaotrade.cn">zhoubiao@zhoubiaotrade.cn</a></p>
+        <p>Email: <a href="mailto:service@xn--yhq58j.com">service@千丝.com</a></p>
         <p>Working hours: Mon – Sat (GMT+8) · 9:00–18:00</p>
       </div>
       <div>
@@ -393,7 +393,7 @@
       .catch(function(){
         mailed.then(function(ok){
           if (ok) done(true, '✓ Thank you, ' + payload.name.split(' ')[0] + '! Your market report request has been received. We will send it to your contact within 24 hours.');
-          else done(false, 'Sorry, submission failed. Please email us directly at zhoubiao@zhoubiaotrade.cn');
+          else done(false, 'Sorry, submission failed. Please email us directly at service@千丝.com');
         });
       });
   });
@@ -435,7 +435,7 @@
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hs:v,lang:'en'})})
       .then(function(r){return r.json();})
       .then(function(d){status.style.display='none'; render(d);})
-      .catch(function(){setStatus('Network error. Please try again, or email zhoubiao@zhoubiaotrade.cn.',false);});
+      .catch(function(){setStatus('Network error. Please try again, or email service@千丝.com.',false);});
   }
   go.addEventListener('click',run);
   input.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();run();} });
